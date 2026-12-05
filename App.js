@@ -3,6 +3,8 @@ import { StyleSheet, Text, View, TextInput, TouchableOpacity, FlatList, Image, S
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import * as ImagePicker from 'expo-image-picker';
+import * as Speech from 'expo-speech';
+
 
 const supabase =
 createClient('https://xuerypjtawxvyanlpfra.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh1ZXJ5cGp0YXd4dnlhbmxwZnJhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzE0NDIsImV4cCI6MjExMTQ0NzQ0Mn0.Ko0bh_pcNhZdimiM96CxxsupJuLnGwnlGRzZn4dn4dY', {
@@ -62,19 +64,19 @@ function toggleLineCheck(key) {
 const [timerSec, setTimerSec] = useState(0);
 const [timerRunning, setTimerRunning] = useState(false);
 
- function playTimerAlarm() {
-  Vibration.vibrate([500, 500, 500], true);
- 
-  Alert.alert('⏰ Timer Done!', 'Your kitchen timer has finished.', [
-    {
-      text: 'Stop Alarm',
-      onPress: () => {
-        Vibration.cancel();
+   function playTimerAlarm() {
+    Vibration.vibrate([500, 500, 500], true);
+    Speech.speak('Timer done! Check your food.', { rate: 0.95 });
+    Alert.alert('⏰ Timer Done!', 'Your kitchen timer has finished.', [
+      {
+        text: 'Stop Alarm',
+        onPress: () => {
+          Vibration.cancel();
+          Speech.stop();
+        },
       },
-    },
-  ]);
-}
-
+    ]);
+  }
 
   useEffect(() => {
     if (!timerRunning) return;
