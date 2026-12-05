@@ -1,17 +1,22 @@
 {
   "expo": {
-    "name": "recipe",
-    "slug": "snack-e364755a-775e-43d4-b565-52f26837c1dc",
+    "name": "RecipeBay",
+    "slug": "recipebay",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.lesliemcwhirter.recipebay",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSPhotoLibraryUsageDescription": "RecipeBay uses your photo library so you can attach dish photos to recipes and scan text from recipe screenshots."
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#2563EB",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
