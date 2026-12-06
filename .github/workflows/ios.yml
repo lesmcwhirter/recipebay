@@ -9,22 +9,87 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - uses: expo/expo-github-action@v8
         with:
           eas-version: latest
           packager: npm
           token: ${{ secrets.EXPO_TOKEN }}
-      - name: Configure App Store Connect API Key
+      - name: Generate Apple Signing Credentials via App Store Connect API
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
-          printf "%s\n" "${{ secrets.ASC_KEY_P8 }}" > AuthKey.p8
-          cat << EOF > credentials.json
+          printf "%s\n" "$ASC_KEY_P8" > AuthKey.p8
+          pip install -q PyJWT cryptography requests
+          openssl req -nodes -newkey rsa:2048 -keyout dist.key -out dist.csr -subj "/CN=RecipeBay Distribution/O=Leslie McWhirter/C=US"
+          python3 - << 'PY'
+          import os, time, base64, jwt, requests
+
+          key_id = os.environ["ASC_KEY_ID"]
+          issuer_id = os.environ["ASC_ISSUER_ID"]
+          with open("AuthKey.p8") as f:
+              private_key = f.read()
+
+          now = int(time.time())
+          token = jwt.encode(
+              {"iss": issuer_id, "iat": now, "exp": now + 900, "aud": "appstoreconnect-v1"},
+              private_key,
+              algorithm="ES256",
+              headers={"kid": key_id, "typ": "JWT"},
+          )
+          headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+
+          with open("dist.csr") as f:
+              csr_pem = f.read()
+          csr_clean = "".join(line for line in csr_pem.splitlines() if "CERTIFICATE REQUEST" not in line)
+
+          r = requests.post(
+              "https://apple.com",
+              headers=headers,
+              json={"data": {"type": "certificates", "attributes": {"certificateType": "DISTRIBUTION", "csrContent": csr_clean}}},
+          )
+          r.raise_for_status()
+          cert_data = r.json()["data"]
+          cert_id = cert_data["id"]
+          with open("dist.cer", "wb") as f:
+              f.write(base64.b64decode(cert_data["attributes"]["certificateContent"]))
+
+          bundles = requests.get(
+              "https://apple.com[identifier]=com.lesliemcwhirter.recipebay",
+              headers=headers,
+          ).json()["data"]
+          bundle_id = bundles[0]["id"]
+
+          p = requests.post(
+              "https://apple.com",
+              headers=headers,
+              json={
+                  "data": {
+                      "type": "profiles",
+                      "attributes": {"name": f"RecipeBay AppStore {now}", "profileType": "IOS_APP_STORE"},
+                      "relationships": {
+                          "bundleId": {"data": {"type": "bundleIds", "id": bundle_id}},
+                          "certificates": {"data": [{"type": "certificates", "id": cert_id}]},
+                      },
+                  }
+              },
+          )
+          p.raise_for_status()
+          with open("profile.mobileprovision", "wb") as f:
+              f.write(base64.b64decode(p.json()["data"]["attributes"]["profileContent"]))
+          print("Successfully generated Apple Distribution Certificate and Provisioning Profile!")
+          PY
+          openssl x509 -in dist.cer -inform DER -out dist.pem -outform PEM
+          openssl pkcs12 -export -inkey dist.key -in dist.pem -out dist.p12 -passout pass:recipebay123
+          cat << 'EOF' > credentials.json
           {
             "ios": {
-              "appStoreConnectApiKey": {
-                "keyP8Path": "AuthKey.p8",
-                "keyIdentifier": "${{ secrets.ASC_KEY_ID }}",
-                "issuerId": "${{ secrets.ASC_ISSUER_ID }}"
+              "provisioningProfilePath": "profile.mobileprovision",
+              "distributionCertificate": {
+                "path": "dist.p12",
+                "password": "recipebay123"
               }
             }
           }
