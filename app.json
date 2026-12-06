@@ -2,6 +2,7 @@
   "expo": {
     "name": "RecipeBay",
     "slug": "recipebay",
+    "owner": "leslie-benefiels-team",
     "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/icon.png.png",
@@ -24,6 +25,11 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "9c7f792a-988d-4d98-9169-d20ed15c8e5b"
+      }
     }
   }
 }
