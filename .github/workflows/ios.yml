@@ -26,23 +26,29 @@ jobs:
           gem install -N fastlane
           export PATH="$(ruby -e 'puts Gem.user_dir')/bin:$PATH"
           ruby -rjson -e 'File.write("asc_key.json", JSON.generate({key_id: ENV["ASC_KEY_ID"], issuer_id: ENV["ASC_ISSUER_ID"], key: File.read("AuthKey.p8"), in_house: false}))'
-          fastlane cert --api_key_path asc_key.json -o .
+          fastlane cert --api_key_path asc_key.json --force -o .
           fastlane sigh --api_key_path asc_key.json -a com.lesliemcwhirter.recipebay --force -o .
-          P12_FILE=$(ls *.p12 | head -n 1)
+          CER_FILE=$(ls *.cer | head -n 1)
+          KEY_FILE=$(ls *.key | head -n 1)
           PROV_FILE=$(ls *.mobileprovision | head -n 1)
+          openssl x509 -in "$CER_FILE" -inform DER -out dist.pem -outform PEM
+          openssl pkcs12 -export -legacy -inkey "$KEY_FILE" -in dist.pem -out dist.p12 -passout pass:recipebay123
+          ls -lh dist.p12 "$PROV_FILE"
           cat << EOF > credentials.json
           {
             "ios": {
               "provisioningProfilePath": "$PROV_FILE",
               "distributionCertificate": {
-                "path": "$P12_FILE",
-                "password": ""
+                "path": "dist.p12",
+                "password": "recipebay123"
               }
             }
           }
           EOF
       - name: Install dependencies
-        run: npm install
+        run: |
+          npm install
+          npx expo install expo-speech
       - name: Build iOS App Store binary
         run: eas build --platform ios --profile production --non-interactive --wait
       - name: Submit to App Store Connect
