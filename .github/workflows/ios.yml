@@ -15,7 +15,7 @@ jobs:
           eas-version: latest
           packager: npm
           token: ${{ secrets.EXPO_TOKEN }}
-      - name: Generate Apple Signing Credentials via App Store Connect API
+      - name: Generate Apple Signing Credentials
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -23,80 +23,101 @@ jobs:
         run: |
           printf "%s\n" "$ASC_KEY_P8" > AuthKey.p8
           pip install -q PyJWT cryptography requests
-          openssl req -nodes -newkey rsa:2048 -keyout dist.key -out dist.csr -subj "/CN=RecipeBay Distribution/O=Leslie McWhirter/C=US"
+          openssl req -nodes -newkey rsa:2048 \
+            -keyout dist.key -out dist.csr \
+            -subj "/CN=RecipeBay/O=Leslie McWhirter/C=US"
           python3 - << 'PY'
           import os, time, base64, jwt, requests
 
-          key_id = os.environ["ASC_KEY_ID"]
-          issuer_id = os.environ["ASC_ISSUER_ID"]
-          with open("AuthKey.p8") as f:
-              private_key = f.read()
-
+          kid = os.environ["ASC_KEY_ID"]
+          iss = os.environ["ASC_ISSUER_ID"]
+          key = open("AuthKey.p8").read()
           now = int(time.time())
-          token = jwt.encode(
-              {"iss": issuer_id, "iat": now, "exp": now + 900, "aud": "appstoreconnect-v1"},
-              private_key,
-              algorithm="ES256",
-              headers={"kid": key_id, "typ": "JWT"},
+          tok = jwt.encode(
+              {"iss": iss, "iat": now, "exp": now + 900,
+               "aud": "appstoreconnect-v1"},
+              key, algorithm="ES256",
+              headers={"kid": kid, "typ": "JWT"},
           )
-          headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+          hdr = {
+              "Authorization": f"Bearer {tok}",
+              "Content-Type": "application/json",
+          }
+          base = "https://apple.com"
 
-          # Revoke old API-created distribution certificates so we always match dist.key cleanly
-          existing = requests.get("https://apple.com[certificateType]=DISTRIBUTION", headers=headers)
-          if existing.ok:
-              for c in existing.json().get("data", []):
-                  if "RecipeBay" in c.get("attributes", {}).get("name", "") or "Distribution" in c.get("attributes", {}).get("displayName", ""):
-                      requests.delete(f"https://apple.com{c['id']}", headers=headers)
+          ex = requests.get(
+              f"{base}/certificates?filter[certificateType]=DISTRIBUTION",
+              headers=hdr,
+          )
+          if ex.ok:
+              for c in ex.json().get("data", []):
+                  nm = c.get("attributes", {}).get("name", "")
+                  if "RecipeBay" in nm or "Distribution" in nm:
+                      requests.delete(
+                          f"{base}/certificates/{c['id']}",
+                          headers=hdr,
+                      )
 
-          with open("dist.csr") as f:
-              csr_pem = f.read()
-          csr_clean = "".join(line for line in csr_pem.splitlines() if "CERTIFICATE REQUEST" not in line)
+          lines = open("dist.csr").read().splitlines()
+          csr = "".join(l for l in lines if "REQUEST" not in l)
 
           r = requests.post(
-              "https://apple.com",
-              headers=headers,
-              json={"data": {"type": "certificates", "attributes": {"certificateType": "DISTRIBUTION", "csrContent": csr_clean}}},
+              f"{base}/certificates",
+              headers=hdr,
+              json={"data": {
+                  "type": "certificates",
+                  "attributes": {
+                      "certificateType": "DISTRIBUTION",
+                      "csrContent": csr,
+                  },
+              }},
           )
           if not r.ok:
-              print("CERT ERROR:", r.status_code, r.text)
+              print("CERT ERR:", r.status_code, r.text)
               r.raise_for_status()
-          cert_data = r.json()["data"]
-          cert_id = cert_data["id"]
-          with open("dist.cer", "wb") as f:
-              f.write(base64.b64decode(cert_data["attributes"]["certificateContent"]))
+          cd = r.json()["data"]
+          cid = cd["id"]
+          open("dist.cer", "wb").write(
+              base64.b64decode(cd["attributes"]["certificateContent"])
+          )
 
-          b_res = requests.get("https://apple.com", headers=headers)
-          if not b_res.ok:
-              print("BUNDLE ERROR:", b_res.status_code, b_res.text)
-              b_res.raise_for_status()
-          bundles = [b for b in b_res.json().get("data", []) if b["attributes"]["identifier"] == "com.lesliemcwhirter.recipebay"]
-          if not bundles:
-              raise RuntimeError("Bundle ID com.lesliemcwhirter.recipebay not found in App Store Connect")
-          bundle_id = bundles[0]["id"]
+          br = requests.get(f"{base}/bundleIds", headers=hdr)
+          if not br.ok:
+              print("BUNDLE ERR:", br.status_code, br.text)
+              br.raise_for_status()
+          target = "com.lesliemcwhirter.recipebay"
+          bs = [
+              b for b in br.json().get("data", [])
+              if b["attributes"]["identifier"] == target
+          ]
+          bid = bs[0]["id"]
 
           p = requests.post(
-              "https://apple.com",
-              headers=headers,
-              json={
-                  "data": {
-                      "type": "profiles",
-                      "attributes": {"name": f"RecipeBay AppStore {now}", "profileType": "IOS_APP_STORE"},
-                      "relationships": {
-                          "bundleId": {"data": {"type": "bundleIds", "id": bundle_id}},
-                          "certificates": {"data": [{"type": "certificates", "id": cert_id}]},
-                      },
-                  }
-              },
+              f"{base}/profiles",
+              headers=hdr,
+              json={"data": {
+                  "type": "profiles",
+                  "attributes": {
+                      "name": f"RecipeBay AppStore {now}",
+                      "profileType": "IOS_APP_STORE",
+                  },
+                  "relationships": {
+                      "bundleId": {"data": {"type": "bundleIds", "id": bid}},
+                      "certificates": {"data": [{"type": "certificates", "id": cid}]},
+                  },
+              }},
           )
           if not p.ok:
-              print("PROFILE ERROR:", p.status_code, p.text)
+              print("PROF ERR:", p.status_code, p.text)
               p.raise_for_status()
-          with open("profile.mobileprovision", "wb") as f:
-              f.write(base64.b64decode(p.json()["data"]["attributes"]["profileContent"]))
-          print("Successfully generated Apple Distribution Certificate and Provisioning Profile!")
+          open("profile.mobileprovision", "wb").write(
+              base64.b64decode(p.json()["data"]["attributes"]["profileContent"])
+          )
+          print("Apple credentials ready!")
           PY
           openssl x509 -in dist.cer -inform DER -out dist.pem -outform PEM
-          openssl pkcs12 -export -inkey dist.key -in dist.pem -out dist.p12 -passout pass:recipebay123
+          openssl pkcs12 -export -inkey dist.key \
+            -in dist.pem -out dist.p12 -passout pass:recipebay123
           cat << 'EOF' > credentials.json
           {
             "ios": {
