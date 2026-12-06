@@ -1,0 +1,37 @@
+name: Build and Submit RecipeBay iOS
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Configure App Store Connect API Key
+        run: |
+          printf "%s\n" "${{ secrets.ASC_KEY_P8 }}" > AuthKey.p8
+          cat << EOF > credentials.json
+          {
+            "ios": {
+              "appStoreConnectApiKey": {
+                "keyP8Path": "AuthKey.p8",
+                "keyIdentifier": "${{ secrets.ASC_KEY_ID }}",
+                "issuerId": "${{ secrets.ASC_ISSUER_ID }}"
+              }
+            }
+          }
+          EOF
+          sed -i 's/"production": {/"production": { "credentialsSource": "local",/' eas.json
+      - name: Install dependencies
+        run: npm install
+      - name: Build iOS App Store binary
+        run: eas build --platform ios --profile production --non-interactive --wait
+      - name: Submit to App Store Connect
+        run: eas submit --platform ios --profile production --latest --non-interactive
