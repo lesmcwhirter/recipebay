@@ -24,13 +24,7 @@ jobs:
           printf "%s\n" "$ASC_KEY_P8" > AuthKey.p8
           gem install -N fastlane
           export PATH="$(ruby -e 'puts Gem.user_dir')/bin:$PATH"
-          cat << EOF > asc_key.json
-          {
-            "key_id": "$ASC_KEY_ID",
-            "issuer_id": "$ASC_ISSUER_ID",
-            "key_filepath": "AuthKey.p8"
-          }
-          EOF
+          ruby -rjson -e 'File.write("asc_key.json", JSON.generate({key_id: ENV["ASC_KEY_ID"], issuer_id: ENV["ASC_ISSUER_ID"], key: File.read("AuthKey.p8")}))'
           fastlane cert --api_key_path asc_key.json -o .
           fastlane sigh --api_key_path asc_key.json -a com.lesliemcwhirter.recipebay -o .
           P12_FILE=$(ls *.p12 | head -n 1)
