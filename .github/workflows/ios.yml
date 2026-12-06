@@ -26,14 +26,20 @@ jobs:
           gem install -N fastlane
           export PATH="$(ruby -e 'puts Gem.user_dir')/bin:$PATH"
           ruby -rjson -e 'File.write("asc_key.json", JSON.generate({key_id: ENV["ASC_KEY_ID"], issuer_id: ENV["ASC_ISSUER_ID"], key: File.read("AuthKey.p8"), in_house: false}))'
-          fastlane cert --api_key_path asc_key.json --force -o .
-          CER_FILE=$(ls *.cer | head -n 1)
-          CERT_ID="${CER_FILE%.cer}"
-          echo "Using matched Certificate ID: $CERT_ID"
+          openssl req -nodes -newkey rsa:2048 -keyout dist.key -out dist.csr -subj "/CN=RecipeBay/O=Leslie McWhirter/C=US"
+          ruby -rspaceship -rbase64 -e '
+            Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(filepath: "asc_key.json")
+            Spaceship::ConnectAPI::Certificate.all.select { |c| c.certificate_type.to_s.include?("DISTRIBUTION") }.each(&:delete!)
+            cert = Spaceship::ConnectAPI::Certificate.create(certificate_type: Spaceship::ConnectAPI::Certificate::CertificateType::DISTRIBUTION, csr_content: File.read("dist.csr"))
+            File.binwrite("dist.cer", Base64.decode64(cert.certificate_content))
+            File.write("cert_id.txt", cert.id)
+          '
+          CERT_ID=$(cat cert_id.txt)
+          echo "Created Certificate ID: $CERT_ID"
           fastlane sigh --api_key_path asc_key.json -a com.lesliemcwhirter.recipebay --cert_id "$CERT_ID" --force -o .
           PROV_FILE=$(ls *.mobileprovision | head -n 1)
-          openssl pkcs12 -in "$CERT_ID.p12" -nodes -passin pass:"" -out temp.pem
-          openssl pkcs12 -export -legacy -in temp.pem -out dist.p12 -passout pass:recipebay123
+          openssl x509 -in dist.cer -inform DER -out dist.pem -outform PEM
+          openssl pkcs12 -export -legacy -inkey dist.key -in dist.pem -out dist.p12 -passout pass:recipebay123
           ls -lh dist.p12 "$PROV_FILE"
           cat << EOF > credentials.json
           {
