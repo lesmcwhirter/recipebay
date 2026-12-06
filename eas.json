@@ -4,6 +4,7 @@
   },
   "build": {
     "production": {
+      "credentialsSource": "local",
       "autoIncrement": true
     }
   },
