@@ -29,7 +29,6 @@ jobs:
             }
           }
           EOF
-      sed -i '0,/"production": {/s//"production": { "credentialsSource": "local",/' eas.json
       - name: Install dependencies
         run: npm install
       - name: Build iOS App Store binary
