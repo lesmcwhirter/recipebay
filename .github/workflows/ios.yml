@@ -22,109 +22,25 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           printf "%s\n" "$ASC_KEY_P8" > AuthKey.p8
-          pip install -q PyJWT cryptography requests
-          openssl req -nodes -newkey rsa:2048 \
-            -keyout dist.key -out dist.csr \
-            -subj "/CN=RecipeBay/O=Leslie McWhirter/C=US"
-          python3 - << 'PY'
-          import os, time, base64, jwt, requests
-
-          kid = os.environ["ASC_KEY_ID"]
-          iss = os.environ["ASC_ISSUER_ID"]
-          key = open("AuthKey.p8").read()
-          now = int(time.time())
-          tok = jwt.encode(
-              {"iss": iss, "iat": now, "exp": now + 900,
-               "aud": "appstoreconnect-v1"},
-              key, algorithm="ES256",
-              headers={"kid": kid, "typ": "JWT"},
-          )
-          hdr = {
-              "Authorization": f"Bearer {tok}",
-              "Content-Type": "application/json",
+          gem install -N fastlane
+          cat << EOF > asc_key.json
+          {
+            "key_id": "$ASC_KEY_ID",
+            "issuer_id": "$ASC_ISSUER_ID",
+            "key_filepath": "AuthKey.p8"
           }
-          base = "https://apple.com"
-
-          ex = requests.get(
-              f"{base}/certificates?filter[certificateType]=DISTRIBUTION",
-              headers=hdr,
-          )
-          if ex.ok:
-              for c in ex.json().get("data", []):
-                  nm = c.get("attributes", {}).get("name", "")
-                  if "RecipeBay" in nm or "Distribution" in nm:
-                      requests.delete(
-                          f"{base}/certificates/{c['id']}",
-                          headers=hdr,
-                      )
-
-          lines = open("dist.csr").read().splitlines()
-          csr = "".join(l for l in lines if "REQUEST" not in l)
-
-          r = requests.post(
-              f"{base}/certificates",
-              headers=hdr,
-              json={"data": {
-                  "type": "certificates",
-                  "attributes": {
-                      "certificateType": "DISTRIBUTION",
-                      "csrContent": csr,
-                  },
-              }},
-          )
-          if not r.ok:
-              print("CERT ERR:", r.status_code, r.text)
-              r.raise_for_status()
-          cd = r.json()["data"]
-          cid = cd["id"]
-          open("dist.cer", "wb").write(
-              base64.b64decode(cd["attributes"]["certificateContent"])
-          )
-
-          br = requests.get(f"{base}/bundleIds", headers=hdr)
-          if not br.ok:
-              print("BUNDLE ERR:", br.status_code, br.text)
-              br.raise_for_status()
-          target = "com.lesliemcwhirter.recipebay"
-          bs = [
-              b for b in br.json().get("data", [])
-              if b["attributes"]["identifier"] == target
-          ]
-          bid = bs[0]["id"]
-
-          p = requests.post(
-              f"{base}/profiles",
-              headers=hdr,
-              json={"data": {
-                  "type": "profiles",
-                  "attributes": {
-                      "name": f"RecipeBay AppStore {now}",
-                      "profileType": "IOS_APP_STORE",
-                  },
-                  "relationships": {
-                      "bundleId": {"data": {"type": "bundleIds", "id": bid}},
-                      "certificates": {"data": [{"type": "certificates", "id": cid}]},
-                  },
-              }},
-          )
-          if not p.ok:
-              print("PROF ERR:", p.status_code, p.text)
-              p.raise_for_status()
-          open("profile.mobileprovision", "wb").write(
-              base64.b64decode(p.json()["data"]["attributes"]["profileContent"])
-          )
-          print("Apple credentials ready!")
-          PY
-          openssl x509 -in dist.cer -inform DER -out dist.pem -outform PEM
-          openssl pkcs12 -export -inkey dist.key \
-            -in dist.pem -out dist.p12 -passout pass:recipebay123
-          cat << 'EOF' > credentials.json
+          EOF
+          fastlane cert --api_key_path asc_key.json -o .
+          fastlane sigh --api_key_path asc_key.json -a com.lesliemcwhirter.recipebay -o .
+          P12_FILE=$(ls *.p12 | head -n 1)
+          PROV_FILE=$(ls *.mobileprovision | head -n 1)
+          cat << EOF > credentials.json
           {
             "ios": {
-              "provisioningProfilePath": "profile.mobileprovision",
+              "provisioningProfilePath": "$PROV_FILE",
               "distributionCertificate": {
-                "path": "dist.p12",
-                "password": "recipebay123"
+                "path": "$P12_FILE",
+                "password": ""
               }
             }
           }
