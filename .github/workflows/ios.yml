@@ -33,14 +33,16 @@ jobs:
           echo "Using matched Certificate ID: $CERT_ID"
           fastlane sigh --api_key_path asc_key.json -a com.lesliemcwhirter.recipebay --cert_id "$CERT_ID" --force -o .
           PROV_FILE=$(ls *.mobileprovision | head -n 1)
-          ls -lh "$CERT_ID.p12" "$PROV_FILE"
+          openssl pkcs12 -in "$CERT_ID.p12" -nodes -passin pass:"" -out temp.pem
+          openssl pkcs12 -export -legacy -in temp.pem -out dist.p12 -passout pass:recipebay123
+          ls -lh dist.p12 "$PROV_FILE"
           cat << EOF > credentials.json
           {
             "ios": {
               "provisioningProfilePath": "$PROV_FILE",
               "distributionCertificate": {
-                "path": "$CERT_ID.p12",
-                "password": ""
+                "path": "dist.p12",
+                "password": "recipebay123"
               }
             }
           }
