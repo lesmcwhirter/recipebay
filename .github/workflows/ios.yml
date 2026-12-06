@@ -20,13 +20,14 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          FASTLANE_SKIP_UPDATE_CHECK: "1"
         run: |
           printf "%s\n" "$ASC_KEY_P8" > AuthKey.p8
           gem install -N fastlane
           export PATH="$(ruby -e 'puts Gem.user_dir')/bin:$PATH"
-          ruby -rjson -e 'File.write("asc_key.json", JSON.generate({key_id: ENV["ASC_KEY_ID"], issuer_id: ENV["ASC_ISSUER_ID"], key: File.read("AuthKey.p8")}))'
+          ruby -rjson -e 'File.write("asc_key.json", JSON.generate({key_id: ENV["ASC_KEY_ID"], issuer_id: ENV["ASC_ISSUER_ID"], key: File.read("AuthKey.p8"), in_house: false}))'
           fastlane cert --api_key_path asc_key.json -o .
-          fastlane sigh --api_key_path asc_key.json -a com.lesliemcwhirter.recipebay -o .
+          fastlane sigh --api_key_path asc_key.json -a com.lesliemcwhirter.recipebay --force -o .
           P12_FILE=$(ls *.p12 | head -n 1)
           PROV_FILE=$(ls *.mobileprovision | head -n 1)
           cat << EOF > credentials.json
