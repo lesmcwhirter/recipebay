@@ -41,6 +41,13 @@ jobs:
           )
           headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
 
+          # Revoke old API-created distribution certificates so we always match dist.key cleanly
+          existing = requests.get("https://apple.com[certificateType]=DISTRIBUTION", headers=headers)
+          if existing.ok:
+              for c in existing.json().get("data", []):
+                  if "RecipeBay" in c.get("attributes", {}).get("name", "") or "Distribution" in c.get("attributes", {}).get("displayName", ""):
+                      requests.delete(f"https://apple.com{c['id']}", headers=headers)
+
           with open("dist.csr") as f:
               csr_pem = f.read()
           csr_clean = "".join(line for line in csr_pem.splitlines() if "CERTIFICATE REQUEST" not in line)
@@ -50,16 +57,21 @@ jobs:
               headers=headers,
               json={"data": {"type": "certificates", "attributes": {"certificateType": "DISTRIBUTION", "csrContent": csr_clean}}},
           )
-          r.raise_for_status()
+          if not r.ok:
+              print("CERT ERROR:", r.status_code, r.text)
+              r.raise_for_status()
           cert_data = r.json()["data"]
           cert_id = cert_data["id"]
           with open("dist.cer", "wb") as f:
               f.write(base64.b64decode(cert_data["attributes"]["certificateContent"]))
 
-          bundles = requests.get(
-              "https://apple.com[identifier]=com.lesliemcwhirter.recipebay",
-              headers=headers,
-          ).json()["data"]
+          b_res = requests.get("https://apple.com", headers=headers)
+          if not b_res.ok:
+              print("BUNDLE ERROR:", b_res.status_code, b_res.text)
+              b_res.raise_for_status()
+          bundles = [b for b in b_res.json().get("data", []) if b["attributes"]["identifier"] == "com.lesliemcwhirter.recipebay"]
+          if not bundles:
+              raise RuntimeError("Bundle ID com.lesliemcwhirter.recipebay not found in App Store Connect")
           bundle_id = bundles[0]["id"]
 
           p = requests.post(
@@ -76,7 +88,9 @@ jobs:
                   }
               },
           )
-          p.raise_for_status()
+          if not p.ok:
+              print("PROFILE ERROR:", p.status_code, p.text)
+              p.raise_for_status()
           with open("profile.mobileprovision", "wb") as f:
               f.write(base64.b64decode(p.json()["data"]["attributes"]["profileContent"]))
           print("Successfully generated Apple Distribution Certificate and Provisioning Profile!")
