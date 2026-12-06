@@ -23,6 +23,7 @@ jobs:
         run: |
           printf "%s\n" "$ASC_KEY_P8" > AuthKey.p8
           gem install -N fastlane
+          export PATH="$(ruby -e 'puts Gem.user_dir')/bin:$PATH"
           cat << EOF > asc_key.json
           {
             "key_id": "$ASC_KEY_ID",
