@@ -1,6 +1,7 @@
 {
   "cli": {
-    "version": ">= 12.0.0"
+    "version": ">= 12.0.0",
+    "appVersionSource": "local"
   },
   "build": {
     "production": {
@@ -9,6 +10,12 @@
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "ascApiKeyPath": "./AuthKey.p8",
+        "ascApiKeyIssuerId": "4edc88e2-40b0-4790-bfdd-3ed60f0c9ad7",
+        "ascApiKeyId": "3P2ACT7P93"
+      }
+    }
   }
 }
