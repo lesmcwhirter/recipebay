@@ -26,7 +26,6 @@ jobs:
           gem install -N fastlane
           export PATH="$(ruby -e 'puts Gem.user_dir')/bin:$PATH"
           ruby -rjson -e 'File.write("asc_key.json", JSON.generate({key_id: ENV["ASC_KEY_ID"], issuer_id: ENV["ASC_ISSUER_ID"], key: File.read("AuthKey.p8"), in_house: false}))'
-          ruby -rspaceship -e 'Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(filepath: "asc_key.json"); Spaceship::ConnectAPI::Certificate.all.select { |c| c.certificate_type.include?("DISTRIBUTION") }.each(&:delete!)'
           fastlane cert --api_key_path asc_key.json --force -o .
           CER_FILE=$(ls *.cer | head -n 1)
           CERT_ID="${CER_FILE%.cer}"
