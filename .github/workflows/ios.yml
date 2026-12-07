@@ -52,11 +52,11 @@ jobs:
             }
           }
           EOF
-      - name: Install dependencies
-        run: |
-          npm install
-          npx expo install --fix
-      - name: Build iOS App Store binary
+    - name: Install dependencies
+     run: |
+       rm -f package-lock.json
+       npm install
+       npx expo install expo-speech expo-font @expo/vector-icons
         run: eas build --platform ios --profile production --non-interactive --wait
       - name: Submit to App Store Connect
         run: eas submit --platform ios --profile production --latest --non-interactive
