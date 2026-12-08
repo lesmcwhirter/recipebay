@@ -965,8 +965,8 @@ Linking.openURL(url);
             </View>
 
           <View style={s.detailBox}>
-            <Text style={s.boxHeading}>Instructions</Text>
-            {cookMode && selected.instructions ? (
+            <Text style={s.boxHeading} numberOfLines={1} adjustsFontSizeToFit>Instructions</Text>
+ {cookMode && selected.instructions ? (
               selected.instructions.split('\n').filter(Boolean).map((line, idx) => {
                 const k = `${selected.id}-step-${idx}`;
                 const done = !!checkedLines[k];
