@@ -117,7 +117,6 @@ const [rating, setRating] = useState(0);
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const [mealPlan, setMealPlan] = useState({});
-List.");
   const [pickingDay, setPickingDay] = useState(null);
   const [detailBackScreen, setDetailBackScreen] = useState('home');
 
