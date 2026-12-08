@@ -478,21 +478,56 @@ if (!session) {
                 {item.text}
               </Text>
             </TouchableOpacity>
-
+                
             <View style={{ flexDirection: 'row', gap: 8, marginLeft: 10 }}>
+            <View style={{ flexDirection: 'row', gap: 6, marginLeft: 8, alignItems: 'center' }}>
+              <TouchableOpacity
+                onPress={() => {
+                  Alert.prompt(
+                    'Edit Item',
+                    'Update grocery item name:',
+                    [
+                      { text: 'Cancel', style: 'cancel' },
+                      {
+                        text: 'Save',
+                        onPress: text => {
+                          const trimmed = (text || '').trim();
+                          if (trimmed) {
+                            saveShop(shopList.map(i => (i.id === item.id ? { ...i, text: trimmed } : i)));
+                          }
+                        },
+                      },
+                    ],
+                    'plain-text',
+                    item.text
+                  );
+                }}
+                style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, backgroundColor: '#EFF6FF' }}
+              >
+                <Text style={{ fontSize: 13, fontWeight: '700', color: '#2563EB' }}>Edit</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => saveShop(shopList.filter(i => i.id !== item.id))}
+                style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, backgroundColor: '#FEF2F2' }}
+              >
+                <Text style={{ fontSize: 13, fontWeight: '700', color: '#D9534F' }}>✕</Text>
+              </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => moveShopItem(index, -1)}
                 disabled={index === 0}
-                style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, backgroundColor: '#F4F4F6', opacity: index === 0 ? 0.3 : 1 }}
+                style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, backgroundColor: '#F1F5F9', opacity: index === 0 ? 0.35 : 1 }}
               >
-                <Text style={{ fontSize: 16, fontWeight: '700', color: '#2B2D42' }}>↑</Text>
+                <Text style={{ fontSize: 15, fontWeight: '700', color: '#2B2D42' }}>↑</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => moveShopItem(index, 1)}
                 disabled={index === shopList.length - 1}
-                style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, backgroundColor: '#F4F4F6', opacity: index === shopList.length - 1 ? 0.3 : 1 }}
+                style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, backgroundColor: '#F1F5F9', opacity: index === shopList.length - 1 ? 0.35 : 1 }}
               >
-                <Text style={{ fontSize: 16, fontWeight: '700', color: '#2B2D42' }}>↓</Text>
+                <Text style={{ fontSize: 15, fontWeight: '700', color: '#2B2D42' }}>↓</Text>
+              </TouchableOpacity>
+            </View>
+
               </TouchableOpacity>
             </View>
           </View>
