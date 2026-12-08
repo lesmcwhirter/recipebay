@@ -1045,26 +1045,44 @@ Linking.openURL(url);
               >
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                   <Text style={{ fontSize: 16, fontWeight: '700', color: '#2563EB' }}>{day}</Text>
-                  <View style={{ flexDirection: 'row', gap: 14 }}>
+                       <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
                     <TouchableOpacity onPress={() => setPickingDay(day)}>
                       <Text style={s.back}>{assigned ? 'Change' : '+ Choose Recipe'}</Text>
                     </TouchableOpacity>
                     {assigned ? (
-                      <TouchableOpacity onPress={() => saveMealPlan({ ...mealPlan, [day]: null })}>
-                        <Text style={s.del}>Clear</Text>
-                      </TouchableOpacity>
+                      <>
+                        <TouchableOpacity
+                          onPress={() => {
+                            if (!assigned.ingredients?.trim()) {
+                              Alert.alert('No Ingredients', `${assigned.title} has no ingredients listed yet.`);
+                              return;
+                            }
+                            condenseAndAddIngredients(
+                              assigned.ingredients,
+                              'Added!',
+                              `Ingredients for ${assigned.title} were added to your Shopping List.`
+                            );
+                          }}
+                        >
+                          <Text style={[s.back, { color: '#059669' }]}>+ Shop</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity onPress={() => saveMealPlan({ ...mealPlan, [day]: null })}>
+                          <Text style={s.del}>Clear</Text>
+                        </TouchableOpacity>
+                      </>
                     ) : null}
                   </View>
                 </View>
 
                 {assigned ? (
-                  <TouchableOpacity onPress={() => { setSelected(assigned); setScreen('detail'); }}>
+                  <TouchableOpacity onPress={() => { setDetailBackScreen('mealplan'); setSelected(assigned); setScreen('detail'); }}>
                     <Text style={{ fontSize: 16, fontWeight: '600', color: '#2B2D42' }}>{assigned.title}</Text>
                     <Text style={{ fontSize: 13, color: '#8D99AE', marginTop: 2 }}>
-                      {assigned.category || 'Dinner'}{assigned.cook_time ? ` • ⏱ ${assigned.cook_time}` : ''}
+                      {assigned.category || 'Dinner'}{assigned.cook_time ? ` • ${assigned.cook_time}` : ''}
                     </Text>
                   </TouchableOpacity>
                 ) : (
+
                   <Text style={{ fontSize: 14, color: '#8D99AE', fontStyle: 'italic' }}>No meal planned</Text>
                 )}
               </View>
