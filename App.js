@@ -522,16 +522,13 @@ if (!session) {
                 disabled={index === shopList.length - 1}
                 style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, backgroundColor: '#F1F5F9', opacity: index === shopList.length - 1 ? 0.35 : 1 }}
               >
-                <Text style={{ fontSize: 15, fontWeight: '700', color: '#2B2D42' }}>↓</Text>
-              </TouchableOpacity>
-            </View>
-
-              </TouchableOpacity>
-            </View>
+              <Text style={{ fontSize: 15, fontWeight: '700', color: '#2B2D42' }}>↓</Text>
+            </TouchableOpacity>
           </View>
-        )}
+        </View>
+      )}
+    />
 
-      />
     </SafeAreaView>
   );
 
