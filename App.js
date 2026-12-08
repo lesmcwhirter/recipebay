@@ -215,7 +215,6 @@ List.");
     );
   }
 
-
   function deleteAccount() {
     Alert.alert(
       'Delete Account?',
