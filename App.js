@@ -478,8 +478,6 @@ if (!session) {
                 {item.text}
               </Text>
             </TouchableOpacity>
-                
-            <View style={{ flexDirection: 'row', gap: 8, marginLeft: 10 }}>
             <View style={{ flexDirection: 'row', gap: 6, marginLeft: 8, alignItems: 'center' }}>
               <TouchableOpacity
                 onPress={() => {
