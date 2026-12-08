@@ -797,7 +797,8 @@ function smartParseRecipe(overrideText) {
   if (screen === 'detail' && selected) return (
     <SafeAreaView style={s.container}>
       <View style={s.top}>
-        <TouchableOpacity onPress={() => setScreen('home')}>
+                <TouchableOpacity onPress={() => { setScreen(detailBackScreen); setDetailBackScreen('home'); }}>
+
           <Text style={s.back}>Back</Text>
         </TouchableOpacity>
         <View style={{ flexDirection: 'row', gap: 18 }}>
