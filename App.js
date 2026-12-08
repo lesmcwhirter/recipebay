@@ -14,16 +14,6 @@ createClient('https://xuerypjtawxvyanlpfra.supabase.co','eyJhbGciOiJIUzI1NiIsInR
 export default function App() {
 const { width } = useWindowDimensions(); 
 const gridCols = width >= 700 ? 3 : 2;
-    useEffect(() => {
-    if (cookMode && screen === 'detail') {
-      activateKeepAwakeAsync().catch(() => {});
-    } else {
-      deactivateKeepAwake().catch(() => {});
-    }
-    return () => {
-      deactivateKeepAwake().catch(() => {});
-    };
-  }, [cookMode, screen]);
 const [session, setSession] = useState(null);
 const [showAuth, setShowAuth] = useState(false);
 const [pasteText, setPasteText] = useState('');
