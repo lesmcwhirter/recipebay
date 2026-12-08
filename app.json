@@ -10,7 +10,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.lesliemcwhirter.recipebay",
-       "buildNumber": "7",
+       "buildNumber": "8",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSPhotoLibraryUsageDescription": "RecipeBay uses your photo library so you can attach dish photos to recipes and scan text from recipe screenshots."
