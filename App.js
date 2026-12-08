@@ -932,13 +932,13 @@ Linking.openURL(url);
 
   if (screen === 'mealplan') return (
     <SafeAreaView style={s.container}>
-      <View style={s.top}>
+            <View style={[s.top, { gap: 8 }]}>
         <TouchableOpacity onPress={() => { setPickingDay(null); setScreen('home'); }}>
           <Text style={s.back}>Back</Text>
         </TouchableOpacity>
-        <Text style={s.h1}>Weekly Meal Plan</Text>
+        <Text style={[s.h1, { flex: 1, textAlign: 'center', fontSize: 22 }]} numberOfLines={1} adjustsFontSizeToFit>Weekly Meal Plan</Text>
         <TouchableOpacity onPress={addWeekToShopList}>
-          <Text style={s.back}>+ Shop Week</Text>
+          <Text style={[s.back, { fontSize: 14 }]}>+ Shop Week</Text>
         </TouchableOpacity>
       </View>
 
