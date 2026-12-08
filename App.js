@@ -876,20 +876,20 @@ Linking.openURL(url);
           </View>
         </View>
 
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: cookMode ? '#FFF3EE' : '#FFF', padding: 14, borderRadius: 14, borderWidth: 1, borderColor: cookMode ? '##2563EB' : '#EEE', marginBottom: 14 }}>
-          <TouchableOpacity onPress={() => setCookMode(!cookMode)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Text style={{ fontSize: 16, fontWeight: '700', color: cookMode ? '##2563EB' : '#2B2D42' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, backgroundColor: cookMode ? '#FEF3C7' : '#F1F5F9', padding: 12, borderRadius: 14, marginBottom: 12 }}>
+          <TouchableOpacity onPress={() => setCookMode(!cookMode)} style={{ flexShrink: 1 }}>
+            <Text style={{ fontWeight: '800', fontSize: 15, color: cookMode ? '#B45309' : '#334155' }}>
               {cookMode ? '🔥 Cook Mode: ON (Screen Awake)' : '👨‍🍳 Turn On Cook Mode'}
             </Text>
           </TouchableOpacity>
           {cookMode ? (
-            <TouchableOpacity onPress={() => setCheckedLines({})}>
-              <Text style={s.back}>Reset Checks</Text>
+            <TouchableOpacity onPress={() => setCheckedLines({})} style={{ backgroundColor: '#FFF', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10, borderWidth: 1, borderColor: '#FDE68A' }}>
+              <Text style={[s.back, { fontSize: 13 }]}>Reset Checks</Text>
             </TouchableOpacity>
           ) : null}
         </View>
 
-                <View style={{ backgroundColor: '#FFF', padding: 18, borderRadius: 16, borderWidth: 1.5, borderColor: timerRunning ? '#2563EB' : '#E2E8F0', marginBottom: 16, gap: 14 }}>
+   <View style={{ backgroundColor: '#FFF', padding: 18, borderRadius: 16, borderWidth: 1.5, borderColor: timerRunning ? '#2563EB' : '#E2E8F0', marginBottom: 16, gap: 14 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
               <Text style={{ fontSize: 44, fontWeight: '800', color: timerRunning ? '#2563EB' : '#1E293B', letterSpacing: 1 }}>
                 ⏰ {formatTimer(timerSec)}
