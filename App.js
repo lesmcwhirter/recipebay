@@ -868,9 +868,9 @@ Linking.openURL(url);
 
           <View style={s.detailBottomRow}>
             <View style={s.detailBox}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
-                <Text style={[s.boxHeading, { marginBottom: 0 }]}>Ingredients</Text>
-                <View style={{ flexDirection: 'row', gap: 4 }}>
+                        <View style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 8, marginBottom: 10 }}>
+            <Text style={[s.boxHeading, { marginBottom: 0 }]}>Ingredients</Text>
+            <View style={{ flexDirection: 'row', gap: 4, flexWrap: 'wrap' }}>
                   {[0.5, 1, 2, 3].map(mult => (
                     <TouchableOpacity
                       key={mult}
