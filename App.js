@@ -402,12 +402,12 @@ if (!session) {
 
   if (screen === 'shop') return (
     <SafeAreaView style={s.container}>
-        <View style={s.top}>
+         <View style={[s.top, { flexWrap: 'wrap', gap: 8 }]}>
         <TouchableOpacity onPress={() => setScreen('home')}>
           <Text style={s.back}>Back</Text>
         </TouchableOpacity>
-        <Text style={s.h1}>Shopping List</Text>
-                <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
+        <Text style={[s.h1, { flex: 1, textAlign: 'center', fontSize: 22 }]} numberOfLines={1} adjustsFontSizeToFit>Shopping List</Text>
+        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end', width: '100%' }}>
           <TouchableOpacity onPress={shareShopList}>
             <Text style={s.back}>Share</Text>
           </TouchableOpacity>
@@ -421,7 +421,6 @@ if (!session) {
               >
                 <Text style={s.back}>{shopList.every(i => i.done) ? 'Unselect All' : 'Select All'}</Text>
               </TouchableOpacity>
-              
               <TouchableOpacity
                 onPress={() =>
                   Alert.alert(
@@ -429,7 +428,7 @@ if (!session) {
                     'Are you sure you want to remove every item from your shopping list?',
                     [
                       { text: 'Cancel', style: 'cancel' },
-                      { text: 'Delete All', style: 'destructive', onPress: () => saveShop([]) },
+                      { text: 'Delete All', style: 'destructive', onPress: () => saveShop([]) }
                     ]
                   )
                 }
@@ -439,7 +438,7 @@ if (!session) {
             </>
           ) : null}
         </View>
-</View>
+      </View>
 
       <FlatList
         data={shopList}
