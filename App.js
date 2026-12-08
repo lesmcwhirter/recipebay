@@ -117,36 +117,104 @@ const [rating, setRating] = useState(0);
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const [mealPlan, setMealPlan] = useState({});
-const [pickingDay, setPickingDay] = useState(null);
+List.");
+  const [pickingDay, setPickingDay] = useState(null);
+  const [detailBackScreen, setDetailBackScreen] = useState('home');
 
-useEffect(() => {
-  AsyncStorage.getItem('meal_plan').then(v => {
-    if (v) setMealPlan(JSON.parse(v));
-  });
-}, []);
+  useEffect(() => {
+    AsyncStorage.getItem('meal_plan').then(v => {
+      if (v) setMealPlan(JSON.parse(v));
+    });
+  }, []);
 
-function saveMealPlan(next) {
-  setMealPlan(next);
-  AsyncStorage.setItem('meal_plan', JSON.stringify(next));
-}
-
-function addWeekToShopList() {
-  const recipeIds = Object.values(mealPlan).filter(Boolean);
-  if (!recipeIds.length) {
-    Alert.alert('Empty Meal Plan', 'Assign at least one recipe to a day first.');
-    return;
+  function saveMealPlan(next) {
+    setMealPlan(next);
+    AsyncStorage.setItem('meal_plan', JSON.stringify(next));
   }
-  const combined = recipeIds
-    .map(id => recipes.find(r => r.id === id)?.ingredients || '')
-    .filter(Boolean)
-    .join('\n');
-  if (!combined.trim()) {
-    Alert.alert('No Ingredients', 'None of your planned recipes have ingredients listed yet.');
-    return;
+
+  function condenseAndAddIngredients(rawText, alertTitle, alertMsg) {
+    const lines = (rawText || '')
+      .split('\n')
+      .map(l => l.replace(/^[\s•\-*–—]+/, '').trim())
+      .filter(Boolean);
+    if (!lines.length) {
+      Alert.alert('No Ingredients', 'No ingredients found to add.');
+      return;
+    }
+
+    const units = 'cups?|tbsps?|tablespoons?|tsps?|teaspoons?|oz|ounces?|lbs?|pounds?|g|grams?|kg|ml|l|liters?|cloves?|cans?|jars?|pkgs?|packages?|bunches?|stalks?|slices?|pieces?|pinch(?:es)?|dash(?:es)?';
+    const prepWords = /\b(chopped|finely chopped|roughly chopped|diced|minced|sliced|thinly sliced|crushed|grated|shredded|peeled|seeded|halved|quartered|cubed|melted|softened|beaten|fresh|dried|ground|whole|large|medium|small|optional|to taste|divided|packed|rinsed|drained|cooked|uncooked|raw|boneless|skinless)\b/gi;
+
+    function parseLine(line) {
+      const cleanLine = line.replace(/\(.*?\)/g, '').split(',')[0].trim();
+      const match = cleanLine.match(new RegExp(`^([\\d\\s\\/\\.½⅓⅔¼¾⅛⅜⅝⅞-]+)?\\s*(${units})?\\b\\.?\\s*(.+)$`, 'i'));
+      let qty = match && match[1] ? match[1].trim() : '';
+      let unit = match && match[2] ? match[2].trim().toLowerCase() : '';
+      let itemPart = match && match[3] ? match[3].trim() : cleanLine;
+
+      itemPart = itemPart.replace(/^of\s+/i, '').replace(prepWords, '').replace(/\s+/g, ' ').trim();
+      if (!itemPart) itemPart = cleanLine;
+
+      let key = itemPart.toLowerCase().replace(/[^a-z\s]/g, '').trim();
+      if (key.endsWith('ies') && key.length > 4) key = key.slice(0, -3) + 'y';
+      else if (key.endsWith('es') && key.length > 4 && /(tomato|potato|onion|clove|pepper|peach|dish)es$/.test(key)) key = key.slice(0, -2);
+      else if (key.endsWith('s') && !key.endsWith('ss') && key.length > 3) key = key.slice(0, -1);
+
+      const display = itemPart.charAt(0).toUpperCase() + itemPart.slice(1);
+      const amt = [qty, unit].filter(Boolean).join(' ');
+      return { key: key || display.toLowerCase(), display, amt };
+    }
+
+    const grouped = new Map();
+    lines.forEach(line => {
+      const { key, display, amt } = parseLine(line);
+      if (!grouped.has(key)) {
+        grouped.set(key, { display, amts: amt ? [amt] : [], count: 1 });
+      } else {
+        const entry = grouped.get(key);
+        entry.count += 1;
+        if (amt && !entry.amts.includes(amt)) entry.amts.push(amt);
+      }
+    });
+
+    const newEntries = [];
+    grouped.forEach(({ display, amts, count }) => {
+      let label = display;
+      if (amts.length === 1) {
+        label = count > 1 ? `${display} (${amts[0]} ×${count})` : `${display} (${amts[0]})`;
+      } else if (amts.length > 1) {
+        label = `${display} (${amts.join(' + ')})`;
+      } else if (count > 1) {
+        label = `${display} (×${count})`;
+      }
+      newEntries.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, text: label, done: false });
+    });
+
+    saveShop([...newEntries, ...shopList]);
+    Alert.alert(alertTitle, alertMsg);
   }
-  addShopItem(combined);
-  Alert.alert('Added!', "All ingredients from this week's meal plan were added to your Shopping List.");
-}
+
+  function addWeekToShopList() {
+    const recipeIds = Object.values(mealPlan).filter(Boolean);
+    if (!recipeIds.length) {
+      Alert.alert('Empty Meal Plan', 'Assign at least one recipe to a day first.');
+      return;
+    }
+    const combined = recipeIds
+      .map(id => recipes.find(r => r.id === id)?.ingredients || '')
+      .filter(Boolean)
+      .join('\n');
+    if (!combined.trim()) {
+      Alert.alert('No Ingredients', 'None of your planned recipes have ingredients listed yet.');
+      return;
+    }
+    condenseAndAddIngredients(
+      combined,
+      'Added!',
+      "Condensed ingredients from this week's meal plan were added to your Shopping List."
+    );
+  }
+
 
   function deleteAccount() {
     Alert.alert(
