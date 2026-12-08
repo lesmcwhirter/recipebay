@@ -1013,42 +1013,42 @@ Linking.openURL(url);
 
   return (
     <SafeAreaView style={s.container}>
-              <View style={s.top}>
-        <Text style={[s.h1, { color: '#2563EB', fontSize: 38 }]}>RecipeBay</Text>
-<View style={{ flexDirection: 'row', gap: 6, alignItems: 'center', flexWrap: 'wrap', flex: 1, justifyContent: 'flex-end' }}>
+       <View style={[s.top, { flexDirection: 'column', alignItems: 'stretch', gap: 10 }]}>
+        <Text style={[s.h1, { color: '#2563EB', fontSize: 32 }]}>RecipeBay</Text>
+        <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
           <TouchableOpacity
             onPress={() => { setPickingDay(null); setScreen('mealplan'); }}
-            style={{ backgroundColor: '#EFF6FF', borderWidth: 1, borderColor: '#BFDBFE', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10 }}
+            style={{ backgroundColor: '#EFF6FF', borderWidth: 1, borderColor: '#BFDBFE', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 18 }}
           >
-            <Text style={[s.back, { fontSize: 14 }]}>📅 Meal Plan</Text>
+            <Text style={[s.back, { fontSize: 13 }]}>🗓️ Meal Plan</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => setScreen('shop')}
-            style={{ backgroundColor: '#EFF6FF', borderWidth: 1, borderColor: '#BFDBFE', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10 }}
+            style={{ backgroundColor: '#EFF6FF', borderWidth: 1, borderColor: '#BFDBFE', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 18 }}
           >
-            <Text style={[s.back, { fontSize: 14 }]}>🛒 Shopping List</Text>
+            <Text style={[s.back, { fontSize: 13 }]}>🛒 Shopping List</Text>
           </TouchableOpacity>
           {session ? (
             <>
               <TouchableOpacity
                 onPress={() => supabase.auth.signOut()}
-                style={{ backgroundColor: '#F1F5F9', borderWidth: 1, borderColor: '#CBD5E1', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10 }}
+                style={{ backgroundColor: '#F1F5F9', borderWidth: 1, borderColor: '#CBD5E1', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 18 }}
               >
-                <Text style={[s.back, { color: '#334155', fontSize: 14 }]}>Log Out</Text>
+                <Text style={[s.back, { color: '#334155', fontSize: 13 }]}>Log Out</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={deleteAccount}
-                style={{ backgroundColor: '#FEF2F2', borderWidth: 1, borderColor: '#FECACA', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10 }}
+                style={{ backgroundColor: '#FEF2F2', borderWidth: 1, borderColor: '#FECACA', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 18 }}
               >
-                <Text style={[s.back, { color: '#D9534F', fontSize: 14 }]}>Delete Account</Text>
+                <Text style={[s.back, { color: '#D9534F', fontSize: 13 }]}>Delete Account</Text>
               </TouchableOpacity>
             </>
           ) : (
             <TouchableOpacity
               onPress={() => setShowAuth(true)}
-              style={{ backgroundColor: '#2563EB', paddingHorizontal: 13, paddingVertical: 7, borderRadius: 10 }}
+              style={{ backgroundColor: '#2563EB', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 18 }}
             >
-              <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 14 }}>☁️ Cloud Sync</Text>
+              <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 13 }}>☁️ Cloud Sync</Text>
             </TouchableOpacity>
           )}
         </View>
