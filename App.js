@@ -1137,7 +1137,7 @@ Linking.openURL(url);
 
  <TextInput
    style={[s.input, { marginHorizontal: 16, marginBottom: 4 }]}
-   placeholder="Search title or fridge items (e.g. chicken, cheese)..."
+   placeholder="Search title or fridge items..."
    placeholderTextColor="#8D99AE"
    value={search}
    onChangeText={setSearch}
