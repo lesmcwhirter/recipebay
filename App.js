@@ -62,10 +62,23 @@ function toggleLineCheck(key) {
 
 const [timerSec, setTimerSec] = useState(0);
 const [timerRunning, setTimerRunning] = useState(false);
+  useEffect(() => {
+    if (cookMode && screen === 'detail') {
+      activateKeepAwakeAsync().catch(() => {});
+    } else {
+      deactivateKeepAwake().catch(() => {});
+    }
+    return () => {
+      deactivateKeepAwake().catch(() => {});
+    };
+  }, [cookMode, screen]);
 
-   function playTimerAlarm() {
+  function playTimerAlarm() {
     Vibration.vibrate([500, 500, 500], true);
-    Speech.speak('Timer done! Check your food.', { rate: 0.95 });
+    setTimeout(() => {
+      Speech.speak('Timer done! Check your food.', { rate: 0.95 });
+    }, 350);
+
     Alert.alert('⏰ Timer Done!', 'Your kitchen timer has finished.', [
       {
         text: 'Stop Alarm',
