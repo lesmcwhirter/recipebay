@@ -983,8 +983,8 @@ Linking.openURL(url);
                 const k = `${selected.id}-step-${idx}`;
                 const done = !!checkedLines[k];
                 return (
-                  <TouchableOpacity key={k} onPress={() => toggleLineCheck(k)} style={{ flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 6 }}>
-                    <Text style={{ fontSize: 16, marginRight: 8, color: done ? '#2563EB' : '#8D99AE' }}>{done ? '☑' : '☐'}</Text>
+                <TouchableOpacity key={k} onPress={() => toggleLineCheck(k)} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginBottom: 8 }}>
+  <Text style={{ fontSize: 16, marginRight: 8, color: done ? '#2563EB' : '#8D99AE' }}>{done ? '☑' : '☐'}</Text>
                     <Text style={[s.boxBody, { flex: 1, color: done ? '#8D99AE' : '#2B2D42', textDecorationLine: done ? 'line-through' : 'none' }]}>{line}</Text>
                   </TouchableOpacity>
                 );
