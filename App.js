@@ -73,11 +73,12 @@ const [timerRunning, setTimerRunning] = useState(false);
     };
   }, [cookMode, screen]);
 
-  function playTimerAlarm() {
+    function playTimerAlarm() {
     Vibration.vibrate([500, 500, 500], true);
+    Speech.speak(' ', { volume: 0.01 });
     setTimeout(() => {
       Speech.speak('Timer done! Check your food.', { rate: 0.95 });
-    }, 350);
+    }, 300);
 
     Alert.alert('⏰ Timer Done!', 'Your kitchen timer has finished.', [
       {
