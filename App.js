@@ -1258,8 +1258,8 @@ onPress={() => { setSelected(item); setScreen('detail'); }}>
         </View>
 
             {(item.cook_time || item.rating > 0) ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingBottom: 8 }}>
-                {item.cook_time ? (
+             <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingBottom: 10 }}>
+  {item.cook_time ? (
                   <Text style={{ fontSize: 12, color: '#6B7280', fontWeight: '600' }}>⏱ {item.cook_time}</Text>
                 ) : null}
                 {item.rating > 0 ? (
