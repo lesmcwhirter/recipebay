@@ -335,12 +335,32 @@ async function shareShopList() {
     const { data, error } = await supabase.from('recipes').select('*').order('title', { ascending: true });
     if (!error && data) setRecipes(data);
   }
-
-
-  async function pickImage() {
-    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, allowsEditing: true, quality: 0.7 });
-    if (!res.canceled && res.assets?.length > 0) setImageUri(res.assets[0].uri);
+uri);
+    async function pickImage() {
+    Alert.alert('Recipe Photo', 'Choose how you want to add a photo:', [
+      {
+        text: 'Take Photo',
+        onPress: async () => {
+          const perm = await ImagePicker.requestCameraPermissionsAsync();
+          if (!perm.granted) {
+            Alert.alert('Camera Permission Needed', 'Allow camera access in Settings to take recipe photos.');
+            return;
+          }
+          const res = await ImagePicker.launchCameraAsync({ quality: 0.8 });
+          if (!res.canceled && res.assets?.length > 0) setImageUri(res.assets[0].uri);
+        },
+      },
+      {
+        text: 'Choose from Library',
+        onPress: async () => {
+          const res = await ImagePicker.launchImageLibraryAsync({ quality: 0.8 });
+          if (!res.canceled && res.assets?.length > 0) setImageUri(res.assets[0].uri);
+        },
+      },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
   }
+
 function startEdit(recipe) { setEditingId(recipe.id); setMode(recipe.source_url ? 'url' : 'custom'); setTitle(recipe.title || ''); setSourceUrl(recipe.source_url || ''); setIngredients(recipe.ingredients || ''); setInstructions(recipe.instructions || ''); setNotes(recipe.notes || '');
 setCategory(recipe.category || 'Dinner');
 setImageUri(recipe.image_url || null);     setCookTime(recipe.cook_time || '');
