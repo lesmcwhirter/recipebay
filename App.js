@@ -335,7 +335,6 @@ async function shareShopList() {
     const { data, error } = await supabase.from('recipes').select('*').order('title', { ascending: true });
     if (!error && data) setRecipes(data);
   }
-uri);
     async function pickImage() {
     Alert.alert('Recipe Photo', 'Choose how you want to add a photo:', [
       {
