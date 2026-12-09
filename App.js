@@ -880,8 +880,8 @@ function smartParseRecipe(overrideText) {
             </View>
           )}
           <View style={s.detailTitleBox}>
-            <Text style={s.detailTitle}>{selected.title}</Text>
-            {selected.category ? (
+            <Text style={[s.detailTitle, width < 500 && { fontSize: 22, lineHeight: 28 }]}>{selected.title}</Text>
+   {selected.category ? (
               <View style={[s.chip, s.chipOn, { alignSelf: 'flex-start', marginTop: 8 }]}>
                 <Text style={s.chipTxtOn}>{selected.category}</Text>
               </View>
