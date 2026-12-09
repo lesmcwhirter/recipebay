@@ -10,11 +10,12 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.lesliemcwhirter.recipebay",
-       "buildNumber": "12",
+      screenshots."
+            "buildNumber": "12",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false,
-        "NSPhotoLibraryUsageDescription": "RecipeBay uses your photo library so you can attach dish photos to recipes and scan text from recipe screenshots."
-      }
+        "NSCameraUsageDescription": "RecipeBay uses the camera so you can snap photos of your finished dishes and cookbook recipes.",
+        "NSPhotoLibraryUsageDescription": "RecipeBay accesses your photo library so you can attach photos to your saved recipes."
+      },
     },
     "android": {
       "adaptiveIcon": {
