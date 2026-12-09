@@ -370,7 +370,8 @@ setScreen('add'); }
           : [localItem, ...recipes];
         await saveLocalRecipes(updatedList);
         if (editingId && selected?.id === editingId) setSelected(localItem);
-        resetForm();
+             setEditingId(null); setTitle(''); setSourceUrl(''); setIngredients(''); setInstructions(''); setNotes(''); setCategory('Dinner'); setCookTime(''); setRating(0); setImageUri(null);
+     setSaving(false);
         setScreen('home');
         return;
       }
