@@ -631,24 +631,14 @@ if (!session) {
     </SafeAreaView>
   );
 
-  async function scanRecipePhoto() {
+  async function runOcrOnAsset(asset) {
+    if (!asset?.base64) return;
     try {
-      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!perm.granted) {
-        Alert.alert('Permission Needed', 'Please allow photo library access to scan a recipe photo.');
-        return;
-      }
-      const res = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ['images'],
-        quality: 0.7,
-        base64: true,
-      });
-      if (res.canceled || !res.assets?.[0]?.base64) return;
-if (!imageUri) setImageUri(res.assets[0].uri);
-     setLoading(true);
+      if (!imageUri) setImageUri(asset.uri);
+      setLoading(true);
       const form = new FormData();
       form.append('apikey', 'helloworld');
-      form.append('base64Image', 'data:image/jpeg;base64,' + res.assets[0].base64);
+      form.append('base64Image', 'data:image/jpeg;base64,' + asset.base64);
       form.append('isOverlayRequired', 'false');
       form.append('OCREngine', '2');
       const ocrRes = await fetch('https://' + 'api.ocr.space/parse/image', {
@@ -656,18 +646,48 @@ if (!imageUri) setImageUri(res.assets[0].uri);
         body: form,
       });
       const data = await ocrRes.json();
-     setLoading(false);
+      setLoading(false);
       const parsed = data?.ParsedResults?.[0]?.ParsedText?.trim();
       if (!parsed) {
-        Alert.alert('No Text Found', 'Could not read recipe text from that image. Try a clearer screenshot.');
+        Alert.alert('No Text Found', 'Could not read recipe text from that image. Try a clearer photo.');
         return;
       }
       setPasteText(parsed);
       smartParseRecipe(parsed);
     } catch (e) {
-     setLoading(false);
+      setLoading(false);
       Alert.alert('Scan Error', 'Could not scan photo right now. Check your connection and try again.');
     }
+  }
+
+  function scanRecipePhoto() {
+    Alert.alert('Scan Recipe', 'Take a photo of a recipe or choose a screenshot:', [
+      {
+        text: 'Take Photo',
+        onPress: async () => {
+          const perm = await ImagePicker.requestCameraPermissionsAsync();
+          if (!perm.granted) {
+            Alert.alert('Camera Permission Needed', 'Allow camera access in Settings to scan a recipe.');
+            return;
+          }
+          const res = await ImagePicker.launchCameraAsync({ quality: 0.7, base64: true });
+          if (!res.canceled && res.assets?.length > 0) await runOcrOnAsset(res.assets[0]);
+        },
+      },
+      {
+        text: 'Choose from Library',
+        onPress: async () => {
+          const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+          if (!perm.granted) {
+            Alert.alert('Permission Needed', 'Please allow photo library access to scan a recipe photo.');
+            return;
+          }
+          const res = await ImagePicker.launchImageLibraryAsync({ quality: 0.7, base64: true });
+          if (!res.canceled && res.assets?.length > 0) await runOcrOnAsset(res.assets[0]);
+        },
+      },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
   }
 
 function smartParseRecipe(overrideText) {
