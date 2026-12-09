@@ -7,7 +7,6 @@
     "orientation": "default",
     "icon": "./assets/icon.png.png",
     "userInterfaceStyle": "light",
- recipes."
       "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.lesliemcwhirter.recipebay",
