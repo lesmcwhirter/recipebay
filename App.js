@@ -244,7 +244,8 @@ const [mealPlan, setMealPlan] = useState({});
          await AsyncStorage.removeItem('shopping_list');
          await supabase.auth.signOut();
          Alert.alert('Account Deleted', 'Your RecipeBay account and data have been permanently deleted.');
-   Alert.alert('Error', e.message);
+   } catch (e) { 
+            Alert.alert('Error', e.message);
             }
           },
         },
