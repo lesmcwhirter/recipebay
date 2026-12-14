@@ -237,14 +237,14 @@ const [mealPlan, setMealPlan] = useState({});
           text: 'Delete Account',
           style: 'destructive',
           onPress: async () => {
-            try {
-              await supabase.from('recipes').delete().eq('user_id', session.user.id);
-              await AsyncStorage.removeItem('meal_plan');
-              await AsyncStorage.removeItem('shopping_list');
-              await supabase.auth.signOut();
-              Alert.alert('Account Deleted', 'Your RecipeBay data has been removed.');
-            } catch (e) {
-              Alert.alert('Error', e.message);
+          try {
+         await supabase.from('recipes').delete().eq('user_id', session.user.id);
+         await supabase.rpc('delete_user');
+         await AsyncStorage.removeItem('meal_plan');
+         await AsyncStorage.removeItem('shopping_list');
+         await supabase.auth.signOut();
+         Alert.alert('Account Deleted', 'Your RecipeBay account and data have been permanently deleted.');
+   Alert.alert('Error', e.message);
             }
           },
         },
