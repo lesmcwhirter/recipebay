@@ -25,6 +25,13 @@
   </div>
   <script>
     const sb = supabase.createClient('https://xuerypjtawxvyanlpfra.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh1ZXJ5cGp0YXd4dnlhbmxwZnJhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzE0NDIsImV4cCI6MjExMTQ0NzQ0Mn0.Ko0bh_pcNhZdimiM96CxxsupJuLnGwnlGRzZn4dn4dY');
+    (async () => {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('code');
+      const tokenHash = params.get('token_hash');
+      if (code) await sb.auth.exchangeCodeForSession(code);
+      else if (tokenHash) await sb.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' });
+    })();
     async function updatePw() {
       const password = document.getElementById('pw').value;
       const msg = document.getElementById('msg');
