@@ -145,65 +145,90 @@ const [mealPlan, setMealPlan] = useState({});
   }
 
   function condenseAndAddIngredients(rawText, alertTitle, alertMsg) {
-    const lines = (rawText || '')
-      .split('\n')
-      .map(l => l.replace(/^[\s•\-*–—]+/, '').trim())
-      .filter(Boolean);
-    if (!lines.length) {
-      Alert.alert('No Ingredients', 'No ingredients found to add.');
-      return;
-    }
+    const unitMap = {
+      cups: 'cup', cup: 'cup', c: 'cup',
+      tablespoons: 'tbsp', tablespoon: 'tbsp', tbsp: 'tbsp', tbs: 'tbsp',
+      teaspoons: 'tsp', teaspoon: 'tsp', tsp: 'tsp',
+      ounces: 'oz', ounce: 'oz', oz: 'oz',
+      pounds: 'lb', pound: 'lb', lbs: 'lb', lb: 'lb',
+      grams: 'g', gram: 'g', g: 'g',
+      kilograms: 'kg', kilogram: 'kg', kg: 'kg',
+      cloves: 'clove', clove: 'clove',
+      cans: 'can', can: 'can',
+      packages: 'pkg', package: 'pkg', pkgs: 'pkg', pkg: 'pkg',
+      slices: 'slice', slice: 'slice',
+      pinches: 'pinch', pinch: 'pinch',
+    };
+    const normalizeName = (s) => {
+      let clean = s.toLowerCase().replace(/\(.*?\)/g, '').split(',')[0].replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+      if (clean.endsWith('ies') && clean.length > 4) clean = clean.slice(0, -3) + 'y';
+      else if (clean.endsWith('oes') && clean.length > 4) clean = clean.slice(0, -2);
+      else if (clean.endsWith('es') && /(sh|ch|x|z|s)es$/.test(clean)) clean = clean.slice(0, -2);
+      else if (clean.endsWith('s') && !clean.endsWith('ss') && clean.length > 3) clean = clean.slice(0, -1);
+      return clean;
+    };
+    const parseLine = (raw) => {
+      const cleaned = raw.replace(/^[\-\*\u2022\d\.\)\s]+/, '').trim();
+      if (!cleaned) return null;
+      const m = cleaned.match(/^(\d+(?:\s+\d+\/\d+|\/\d+|\.\d+)?)\s*([a-zA-Z]+\.?)?\s+(.+)$/);
+      if (m) {
+        const rawQty = m[1].trim();
+        let qty = 0;
+        if (rawQty.includes(' ')) {
+          const [w, f] = rawQty.split(' ');
+          const [n, d] = f.split('/');
+          qty = parseFloat(w) + (parseFloat(n) / parseFloat(d));
+        } else if (rawQty.includes('/')) {
+          const [n, d] = rawQty.split('/');
+          qty = parseFloat(n) / parseFloat(d);
+        } else {
+          qty = parseFloat(rawQty);
+        }
+        const rawUnit = (m[2] || '').toLowerCase().replace(/\.$/, '');
+        const unit = unitMap[rawUnit] || '';
+        const itemName = unit ? m[3].trim() : `${m[2] ? m[2] + ' ' : ''}${m[3]}`.trim();
+        const key = `${normalizeName(itemName)}|${unit}`;
+        return { qty, unit, itemName, key, raw: cleaned };
+      }
+      return { qty: null, unit: '', itemName: cleaned, key: `${normalizeName(cleaned)}|`, raw: cleaned };
+    };
+    const formatQty = (q) => (Number.isInteger(q) ? String(q) : String(Math.round(q * 100) / 100));
 
-    const units = 'cups?|tbsps?|tablespoons?|tsps?|teaspoons?|oz|ounces?|lbs?|pounds?|g|grams?|kg|ml|l|liters?|cloves?|cans?|jars?|pkgs?|packages?|bunches?|stalks?|slices?|pieces?|pinch(?:es)?|dash(?:es)?';
-    const prepWords = /\b(chopped|finely chopped|roughly chopped|diced|minced|sliced|thinly sliced|crushed|grated|shredded|peeled|seeded|halved|quartered|cubed|melted|softened|beaten|fresh|dried|ground|whole|large|medium|small|optional|to taste|divided|packed|rinsed|drained|cooked|uncooked|raw|boneless|skinless)\b/gi;
+    const map = {};
+    const order = [];
+    const existingLines = shopList.map(i => i.text);
+    const incomingLines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
 
-    function parseLine(line) {
-      const cleanLine = line.replace(/\(.*?\)/g, '').split(',')[0].trim();
-      const match = cleanLine.match(new RegExp(`^([\\d\\s\\/\\.½⅓⅔¼¾⅛⅜⅝⅞-]+)?\\s*(${units})?\\b\\.?\\s*(.+)$`, 'i'));
-      let qty = match && match[1] ? match[1].trim() : '';
-      let unit = match && match[2] ? match[2].trim().toLowerCase() : '';
-      let itemPart = match && match[3] ? match[3].trim() : cleanLine;
-
-      itemPart = itemPart.replace(/^of\s+/i, '').replace(prepWords, '').replace(/\s+/g, ' ').trim();
-      if (!itemPart) itemPart = cleanLine;
-
-      let key = itemPart.toLowerCase().replace(/[^a-z\s]/g, '').trim();
-      if (key.endsWith('ies') && key.length > 4) key = key.slice(0, -3) + 'y';
-      else if (key.endsWith('es') && key.length > 4 && /(tomato|potato|onion|clove|pepper|peach|dish)es$/.test(key)) key = key.slice(0, -2);
-      else if (key.endsWith('s') && !key.endsWith('ss') && key.length > 3) key = key.slice(0, -1);
-
-      const display = itemPart.charAt(0).toUpperCase() + itemPart.slice(1);
-      const amt = [qty, unit].filter(Boolean).join(' ');
-      return { key: key || display.toLowerCase(), display, amt };
-    }
-
-    const grouped = new Map();
-    lines.forEach(line => {
-      const { key, display, amt } = parseLine(line);
-      if (!grouped.has(key)) {
-        grouped.set(key, { display, amts: amt ? [amt] : [], count: 1 });
+    [...existingLines, ...incomingLines].forEach((line, idx) => {
+      const parsed = parseLine(line);
+      if (!parsed) return;
+      const wasDone = idx < shopList.length ? shopList[idx].done : false;
+      if (!map[parsed.key]) {
+        map[parsed.key] = { ...parsed, count: 1, done: wasDone };
+        order.push(parsed.key);
       } else {
-        const entry = grouped.get(key);
-        entry.count += 1;
-        if (amt && !entry.amts.includes(amt)) entry.amts.push(amt);
+        if (!wasDone) map[parsed.key].done = false;
+        if (map[parsed.key].qty !== null && parsed.qty !== null) {
+          map[parsed.key].qty += parsed.qty;
+        } else {
+          map[parsed.key].count += 1;
+        }
       }
     });
 
-    const newEntries = [];
-    grouped.forEach(({ display, amts, count }) => {
-      let label = display;
-      if (amts.length === 1) {
-        label = count > 1 ? `${display} (${amts[0]} ×${count})` : `${display} (${amts[0]})`;
-      } else if (amts.length > 1) {
-        label = `${display} (${amts.join(' + ')})`;
-      } else if (count > 1) {
-        label = `${display} (×${count})`;
+    const merged = order.map((k, idx) => {
+      const it = map[k];
+      let text = it.raw;
+      if (it.qty !== null) {
+        text = `${formatQty(it.qty)}${it.unit ? ' ' + it.unit : ''} ${it.itemName}`;
+      } else if (it.count > 1) {
+        text = `${it.itemName} (x${it.count})`;
       }
-      newEntries.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, text: label, done: false });
+      return { id: String(Date.now() + idx), text, done: it.done };
     });
 
-    saveShop([...newEntries, ...shopList]);
-    Alert.alert(alertTitle, alertMsg);
+    saveShop(merged);
+    if (alertTitle) Alert.alert(alertTitle, alertMsg);
   }
 
   function addWeekToShopList() {
