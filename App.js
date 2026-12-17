@@ -973,7 +973,6 @@ Linking.openURL(url);
               {cookMode ? '🔥 Cook Mode: ON (Screen Awake)' : '👨‍🍳 Turn On Cook Mode'}
             </Text>
           </TouchableOpacity>
-            </TouchableOpacity>
             <TouchableOpacity
               onPress={() => {
                 if (!selected.ingredients?.trim()) {
@@ -987,8 +986,6 @@ Linking.openURL(url);
               <Text style={{ fontWeight: '800', fontSize: 15, color: '#059669' }}>+ Shop</Text>
             </TouchableOpacity>
             {cookMode ? (
-
-          {cookMode ? (
             <TouchableOpacity onPress={() => setCheckedLines({})} style={{ backgroundColor: '#FFF', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10, borderWidth: 1, borderColor: '#FDE68A' }}>
               <Text style={[s.back, { fontSize: 13 }]}>Reset Checks</Text>
             </TouchableOpacity>
