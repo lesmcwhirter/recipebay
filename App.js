@@ -266,7 +266,6 @@ const [mealPlan, setMealPlan] = useState({});
     } finally {
       setLoading(false);
     }
-  }}
 
   function deleteAccount() {
     Alert.alert(
