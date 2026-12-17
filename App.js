@@ -33,11 +33,11 @@ async function saveLocalRecipes(list) {
       Alert.alert('Missing Info', 'Enter both an email and password.');
       return;
     }
-    const { error } = isSignUp
+    const { data, error } = isSignUp
       ? await supabase.auth.signUp({ email: email.trim(), password })
       : await supabase.auth.signInWithPassword({ email: email.trim(), password });
     if (error) Alert.alert('Error', error.message);
-    else if (isSignUp) Alert.alert('Check your email', 'Confirm your account, then log in.');
+    else if (isSignUp && !data?.session) { Alert.alert('Check your email', 'Confirm your account, then log in.'); setIsSignUp(false); }
     else setShowAuth(false);
   }
 
