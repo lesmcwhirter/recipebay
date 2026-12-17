@@ -251,6 +251,22 @@ const [mealPlan, setMealPlan] = useState({});
       "Condensed ingredients from this week's meal plan were added to your Shopping List."
     );
   }
+  async function handleForgotPassword() {
+    if (!email.trim()) {
+      Alert.alert('Enter Email First', 'Type your account email address above, then tap Forgot Password.');
+      return;
+    }
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
+      if (error) throw error;
+      Alert.alert('Reset Link Sent', `Check ${email.trim()} for a password reset link.`);
+    } catch (e) {
+      Alert.alert('Reset Error', e.message);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   function deleteAccount() {
     Alert.alert(
