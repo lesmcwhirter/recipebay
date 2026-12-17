@@ -9,7 +9,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 const supabase =
 createClient('https://xuerypjtawxvyanlpfra.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh1ZXJ5cGp0YXd4dnlhbmxwZnJhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzE0NDIsImV4cCI6MjExMTQ0NzQ0Mn0.Ko0bh_pcNhZdimiM96CxxsupJuLnGwnlGRzZn4dn4dY', {
 
-  auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false }
+  auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false , flowType: 'implicit' }
 });
 export default function App() {
 const { width } = useWindowDimensions(); 
