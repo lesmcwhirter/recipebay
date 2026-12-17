@@ -387,15 +387,21 @@ async function shareShopList() {
             Alert.alert('Camera Permission Needed', 'Allow camera access in Settings to take recipe photos.');
             return;
           }
-          const res = await ImagePicker.launchCameraAsync({ quality: 0.8 });
-          if (!res.canceled && res.assets?.length > 0) setImageUri(res.assets[0].uri);
+                  const res = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.45, base64: true });
+          if (!res.canceled && res.assets?.length > 0) {
+            const a = res.assets[0];
+            setImageUri(!session && a.base64 ? `data:image/jpeg;base64,${a.base64}` : a.uri);
+          }
         },
       },
       {
         text: 'Choose from Library',
         onPress: async () => {
-          const res = await ImagePicker.launchImageLibraryAsync({ quality: 0.8 });
-          if (!res.canceled && res.assets?.length > 0) setImageUri(res.assets[0].uri);
+                    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.45, base64: true });
+          if (!res.canceled && res.assets?.length > 0) {
+            const a = res.assets[0];
+            setImageUri(!session && a.base64 ? `data:image/jpeg;base64,${a.base64}` : a.uri);
+          }
         },
       },
       { text: 'Cancel', style: 'cancel' },
