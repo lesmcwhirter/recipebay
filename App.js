@@ -973,6 +973,21 @@ Linking.openURL(url);
               {cookMode ? '🔥 Cook Mode: ON (Screen Awake)' : '👨‍🍳 Turn On Cook Mode'}
             </Text>
           </TouchableOpacity>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => {
+                if (!selected.ingredients?.trim()) {
+                  Alert.alert('No Ingredients', `${selected.title} has no ingredients listed.`);
+                  return;
+                }
+                condenseAndAddIngredients(selected.ingredients, 'Added!', `Ingredients for ${selected.title} were added to your Shopping List.`);
+              }}
+              style={{ backgroundColor: '#ECFDF5', borderWidth: 1, borderColor: '#A7F3D0', paddingVertical: 10, paddingHorizontal: 14, borderRadius: 12 }}
+            >
+              <Text style={{ fontWeight: '800', fontSize: 15, color: '#059669' }}>+ Shop</Text>
+            </TouchableOpacity>
+            {cookMode ? (
+
           {cookMode ? (
             <TouchableOpacity onPress={() => setCheckedLines({})} style={{ backgroundColor: '#FFF', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10, borderWidth: 1, borderColor: '#FDE68A' }}>
               <Text style={[s.back, { fontSize: 13 }]}>Reset Checks</Text>
