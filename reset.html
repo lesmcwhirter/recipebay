@@ -24,8 +24,8 @@
     <div id="msg" class="msg"></div>
   </div>
   <script>
-    const sb = supabase.createClient('YOUR_SUPABASE_URL', 'YOUR_SUPABASE_ANON_KEY');
-    async function updatePw() {
+    const sb = supabase.createClient('https://supabase.co', 'PASTE_FULL_EYJ_ANON_KEY_HERE');
+  async function updatePw() {
       const password = document.getElementById('pw').value;
       const msg = document.getElementById('msg');
       if (password.length < 6) { msg.style.color = '#dc2626'; msg.textContent = 'Password must be at least 6 characters.'; return; }
