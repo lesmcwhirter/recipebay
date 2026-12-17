@@ -541,9 +541,12 @@ if (!session) {
 </Text>
  <TextInput style={s.input} placeholder="Email" autoCapitalize="none" value={email} onChangeText={setEmail} />
       <TextInput style={s.input} placeholder="Password" secureTextEntry value={password} onChangeText={setPassword} />
-      <TouchableOpacity style={s.btn} onPress={handleAuth}><Text style={s.btnTxt}>{isSignUp ? 'Create Account' : 'Log In'}</Text></TouchableOpacity>
-      <TouchableOpacity onPress={() => setIsSignUp(!isSignUp)}><Text style={s.link}>{isSignUp ? 'Have an account? Log In' : 'Need an account? Sign Up'}</Text></TouchableOpacity>
-    </View></SafeAreaView>
+          <TouchableOpacity style={s.btn} onPress={handleAuth}><Text style={s.btnTxt}>{isSignUp ? 'Create Account' : 'Sign In'}</Text></TouchableOpacity>
+          {!isSignUp ? (
+            <TouchableOpacity onPress={handleForgotPassword}><Text style={[s.link, { marginTop: 10 }]}>Forgot Password?</Text></TouchableOpacity>
+          ) : null}
+          <TouchableOpacity onPress={() => setIsSignUp(!isSignUp)}><Text style={s.link}>{isSignUp ? 'Already have an account? Sign In' : "Don't have an account? Create Account"}</Text></TouchableOpacity>
+ </View></SafeAreaView>
   );
 
   if (screen === 'shop') return (
