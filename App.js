@@ -143,7 +143,7 @@ const [mealPlan, setMealPlan] = useState({});
     setMealPlan(next);
     AsyncStorage.setItem('meal_plan', JSON.stringify(next));
   }
-    function condenseAndAddIngredients(rawText, alertTitle, alertMsg) {
+    
     function condenseAndAddIngredients(rawText, alertTitle, alertMsg) {
     const unitMap = {
       cups: 'cup', cup: 'cup', c: 'cup',
