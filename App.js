@@ -182,8 +182,8 @@ const [mealPlan, setMealPlan] = useState({});
       return clean;
     };
     const parseLine = (raw) => {
-      let cleaned = raw.replace(/^[\-\*\u2022\d\.\)\s]+/, '').trim();
-      if (!cleaned) return null;
+      let cleaned = raw.replace(/^[\-\*\u2022\s]+/, '').trim();
+ if (!cleaned) return null;
 
       let mult = 1;
       const multMatch = cleaned.match(/\s*\(x(\d+)\)\s*$/i);
