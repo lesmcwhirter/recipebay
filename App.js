@@ -143,6 +143,112 @@ const [mealPlan, setMealPlan] = useState({});
     setMealPlan(next);
     AsyncStorage.setItem('meal_plan', JSON.stringify(next));
   }
+    function condenseAndAddIngredients(rawText, alertTitle, alertMsg) {
+    const unitMap = {
+      cups: 'cup', cup: 'cup', c: 'cup',
+      tablespoons: 'tbsp', tablespoon: 'tbsp', tbsp: 'tbsp', tbs: 'tbsp',
+      teaspoons: 'tsp', teaspoon: 'tsp', tsp: 'tsp',
+      ounces: 'oz', ounce: 'oz', oz: 'oz',
+      pounds: 'lb', pound: 'lb', lbs: 'lb', lb: 'lb',
+      grams: 'g', gram: 'g', g: 'g',
+      kilograms: 'kg', kilogram: 'kg', kg: 'kg',
+      cloves: 'clove', clove: 'clove',
+      cans: 'can', can: 'can',
+      packages: 'pkg', package: 'pkg', pkgs: 'pkg', pkg: 'pkg',
+      slices: 'slice', slice: 'slice',
+      pinches: 'pinch', pinch: 'pinch',
+      bunches: 'bunch', bunch: 'bunch',
+    };
+    const parseFraction = (rawQty) => {
+      const s = rawQty.trim();
+      if (s.includes(' ')) {
+        const [w, f] = s.split(/\s+/);
+        const [n, d] = f.split('/');
+        return parseFloat(w) + (parseFloat(n) / parseFloat(d));
+      }
+      if (s.includes('/')) {
+        const [n, d] = s.split('/');
+        return parseFloat(n) / parseFloat(d);
+      }
+      return parseFloat(s);
+    };
+    const normalizeName = (s) => {
+      let clean = s.toLowerCase().replace(/\(.*?\)/g, '').split(',')[0].replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+      if (clean.endsWith('ies') && clean.length > 4) clean = clean.slice(0, -3) + 'y';
+      else if (clean.endsWith('oes') && clean.length > 4) clean = clean.slice(0, -2);
+      else if (clean.endsWith('es') && /(sh|ch|x|z|s)es$/.test(clean)) clean = clean.slice(0, -2);
+      else if (clean.endsWith('s') && !clean.endsWith('ss') && clean.length > 3) clean = clean.slice(0, -1);
+      return clean;
+    };
+    const parseLine = (raw) => {
+      let cleaned = raw.replace(/^[\-\*\u2022\d\.\)\s]+/, '').trim();
+      if (!cleaned) return null;
+
+      let mult = 1;
+      const multMatch = cleaned.match(/\s*\(x(\d+)\)\s*$/i);
+      if (multMatch) {
+        mult = parseInt(multMatch[1], 10) || 1;
+        cleaned = cleaned.replace(/\s*\(x\d+\)\s*$/i, '').trim();
+      }
+
+      const trailMatch = cleaned.match(/^(.+?)\s*\((\d+(?:\s+\d+\/\d+|\/\d+|\.\d+)?)\s*([a-zA-Z]+\.?)?\)\s*$/);
+      if (trailMatch) {
+        const itemName = trailMatch[1].trim();
+        const qty = parseFraction(trailMatch[2]) * mult;
+        const rawUnit = (trailMatch[3] || '').toLowerCase().replace(/\.$/, '');
+        const unit = unitMap[rawUnit] || '';
+        return { qty, unit, itemName, count: 1, key: `${normalizeName(itemName)}|${unit}`, raw: itemName };
+      }
+
+      const m = cleaned.match(/^(\d+(?:\s+\d+\/\d+|\/\d+|\.\d+)?)\s*([a-zA-Z]+\.?)?\s+(.+)$/);
+      if (m) {
+        const qty = parseFraction(m[1]) * mult;
+        const rawUnit = (m[2] || '').toLowerCase().replace(/\.$/, '');
+        const unit = unitMap[rawUnit] || '';
+        const itemName = unit ? m[3].trim() : `${m[2] ? m[2] + ' ' : ''}${m[3]}`.trim();
+        return { qty, unit, itemName, count: 1, key: `${normalizeName(itemName)}|${unit}`, raw: cleaned };
+      }
+
+      return { qty: null, unit: '', itemName: cleaned, count: mult, key: `${normalizeName(cleaned)}|`, raw: cleaned };
+    };
+    const formatQty = (q) => (Number.isInteger(q) ? String(q) : String(Math.round(q * 100) / 100));
+
+    const map = {};
+    const order = [];
+    const existingLines = shopList.map(i => i.text);
+    const incomingLines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
+
+    [...existingLines, ...incomingLines].forEach((line, idx) => {
+      const parsed = parseLine(line);
+      if (!parsed) return;
+      const wasDone = idx < shopList.length ? shopList[idx].done : false;
+      if (!map[parsed.key]) {
+        map[parsed.key] = { ...parsed, done: wasDone };
+        order.push(parsed.key);
+      } else {
+        if (!wasDone) map[parsed.key].done = false;
+        if (map[parsed.key].qty !== null && parsed.qty !== null) {
+          map[parsed.key].qty += parsed.qty;
+        } else {
+          map[parsed.key].count += parsed.count;
+        }
+      }
+    });
+
+    const merged = order.map((k, idx) => {
+      const it = map[k];
+      let text = it.itemName;
+      if (it.qty !== null) {
+        text = `${formatQty(it.qty)}${it.unit ? ' ' + it.unit : ''} ${it.itemName}`;
+      } else if (it.count > 1) {
+        text = `${it.itemName} (x${it.count})`;
+      }
+      return { id: String(Date.now() + idx), text, done: it.done };
+    });
+
+    saveShop(merged);
+    if (alertTitle) Alert.alert(alertTitle, alertMsg);
+  }
 
   function condenseAndAddIngredients(rawText, alertTitle, alertMsg) {
     const unitMap = {
