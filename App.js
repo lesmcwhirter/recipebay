@@ -564,8 +564,11 @@ if (!session) {
             <TouchableOpacity onPress={handleForgotPassword}><Text style={[s.link, { marginTop: 10 }]}>Forgot Password?</Text></TouchableOpacity>
           ) : null}
           <TouchableOpacity onPress={() => setIsSignUp(!isSignUp)}><Text style={s.link}>{isSignUp ? 'Already have an account? Sign In' : "Don't have an account? Create Account"}</Text></TouchableOpacity>
- </View></SafeAreaView>
-  );
+       </View>
+    </ScrollView>
+  </KeyboardAvoidingView>
+</SafeAreaView>
+ );
 
   if (screen === 'shop') return (
     <SafeAreaView style={s.container}>
