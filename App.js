@@ -755,30 +755,48 @@ if (!session) {
     ]);
   }
 
-function smartParseRecipe(overrideText) {
-  const raw = (typeof overrideText === 'string' ? overrideText : pasteText).trim();
-  if (!raw) {
-      Alert.alert('Nothing to Parse', 'Paste a recipe caption from Instagram, TikTok, Facebook, or Notes first.');
+  function smartParseRecipe(overrideText) {
+    const raw = (typeof overrideText === 'string' ? overrideText : pasteText).trim();
+    if (!raw) {
+      Alert.alert('Nothing to Parse', 'Paste a recipe caption from Instagram, TikTok, Facebook, or notes first.');
       return;
     }
-    const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+    const cleanOcrLine = (line) => {
+      let s = line
+        .replace(/[^\x20-\x7E\u00BC-\u00BE\u2150-\u215E]/g, '')
+        .replace(/^[#•\-\*\s]+/, '')
+        .trim();
+      s = s.replace(/^[Il\|\/\\]\s*(?=(cup|cups|tbsp|tablespoon|tablespoons|tsp|teaspoon|teaspoons|oz|ounce|ounces|lb|lbs|pound|pounds|g|kg|clove|cloves|can|cans|pkg|package|pinch)\b)/i, '1 ');
+      s = s.replace(/^(\d+)\s+(\d+)\s*(?=(cup|cups|tbsp|tablespoon|tablespoons|tsp|teaspoon|teaspoons|oz|ounce|ounces|lb|lbs|pound|pounds)\b)/i, '$1/$2 ');
+      s = s.replace(/\bnut\s+meg\b/gi, 'nutmeg');
+      return s.trim();
+    };
+
+    const lines = raw.split('\n').map(cleanOcrLine).filter(Boolean);
+    const unitAnywhereRegex = /\b(cup|cups|tbsp|tablespoon|tablespoons|tsp|teaspoon|teaspoons|oz|ounce|ounces|lb|lbs|pound|pounds|gram|grams|kg|clove|cloves|can|cans|pkg|package|slice|slices|pinch|dash|bunch|bunches)\b/i;
+
+    let startIdx = 0;
     if (!title.trim() && lines.length > 0) {
-      setTitle(lines[0].replace(/^[#*\-\s]+/, '').slice(0, 80));
+      const firstIsIngredient = unitAnywhereRegex.test(lines[0]) || /^(\d+|½|⅓|¼|¾|\d+\/\d+)\s+/.test(lines[0]);
+      if (!firstIsIngredient) {
+        setTitle(lines[0].slice(0, 80));
+        startIdx = 1;
+      }
     }
 
-    const ingIdx = lines.findIndex(l => /^(ingredients|what you need|you'll need)\b/i.test(l));
-    const stepIdx = lines.findIndex(l => /^(instructions|directions|method|steps|preparation|how to make)\b/i.test(l));
+    const bodyLines = lines.slice(startIdx);
+    const ingIdx = bodyLines.findIndex(l => /^(ingredients|what you need|you'll need)\b/i.test(l));
+    const stepIdx = bodyLines.findIndex(l => /^(instructions|directions|method|steps|preparation)\b/i.test(l));
 
     if (ingIdx !== -1 && stepIdx !== -1 && stepIdx > ingIdx) {
-      setIngredients(lines.slice(ingIdx + 1, stepIdx).join('\n'));
-      setInstructions(lines.slice(stepIdx + 1).join('\n'));
+      setIngredients(bodyLines.slice(ingIdx + 1, stepIdx).join('\n'));
+      setInstructions(bodyLines.slice(stepIdx + 1).join('\n'));
     } else {
-      const unitRegex = /^(\d+|½|⅓|⅔|¼|¾|⅛|\d+\/\d+|a pinch|to taste)\b.*\b(cup|cups|tbsp|tablespoon|tsp|teaspoon|oz|ounce|lb|pound|g|gram|kg|ml|l|clove|cloves|can|cans|slice|slices|piece|pieces|pkg|package|bunch|dash|pinch)\b/i;
+      const unitRegex = /^(\d+|½|⅓|¼|¾|\d+\/\d+|a pinch|to taste)\b.*\b(cup|cups|tbsp|tablespoons|tablespoon|tsp|teaspoons|teaspoon|oz|ounces|ounce|lb|lbs|pounds|pound|g|grams|kg|ml|l|cloves|clove|cans|can|pkg|package|slices|slice|pinch|dash|bunch)\b/i;
       const ingLines = [];
       const stepLines = [];
-      lines.slice(1).forEach(line => {
-        const clean = line.replace(/^[•\-*]\s*/, '');
-        if (unitRegex.test(clean) || (/^(\d+|½|¼|¾)\s+/.test(clean) && clean.length < 55 && !/^\d+[\.\)]\s/.test(clean))) {
+      bodyLines.forEach(clean => {
+        if (unitRegex.test(clean) || (unitAnywhereRegex.test(clean) && clean.length < 55) || (/^(\d+|½|⅓|¼|¾)\s+/.test(clean) && clean.length < 55 && !/\b(minutes|mins|hours|hrs|degrees|bake|cook|preheat|mix|stir|boil|simmer|fry|roast|grill|heat)\b/i.test(clean))) {
           ingLines.push(clean);
         } else if (!clean.startsWith('#')) {
           stepLines.push(clean);
@@ -790,8 +808,9 @@ function smartParseRecipe(overrideText) {
 
     setPasteText('');
     setMode('custom');
-    Alert.alert('Auto-Filled!', 'Review your Title, Ingredients, and Instructions below, then tap Save.');
+    Alert.alert('Auto-Filled!', 'Review your Title, Ingredients, and Instructions below, then tap Save Recipe.');
   }
+
 
   if (screen === 'add') return (
     <SafeAreaView style={s.container}>
