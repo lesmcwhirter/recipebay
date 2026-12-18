@@ -755,7 +755,7 @@ if (!session) {
     ]);
   }
 
-  function smartParseRecipe(overrideText) {
+    function smartParseRecipe(overrideText) {
     const raw = (typeof overrideText === 'string' ? overrideText : pasteText).trim();
     if (!raw) {
       Alert.alert('Nothing to Parse', 'Paste a recipe caption from Instagram, TikTok, Facebook, or notes first.');
@@ -773,13 +773,17 @@ if (!session) {
     };
 
     const lines = raw.split('\n').map(cleanOcrLine).filter(Boolean);
-    const unitAnywhereRegex = /\b(cup|cups|tbsp|tablespoon|tablespoons|tsp|teaspoon|teaspoons|oz|ounce|ounces|lb|lbs|pound|pounds|gram|grams|kg|clove|cloves|can|cans|pkg|package|slice|slices|pinch|dash|bunch|bunches)\b/i;
+    const unitAnywhereRegex = /(?:^|\b|\d)(cup|cups|tbsp|tablespoon|tablespoons|tsp|teaspoon|teaspoons|oz|ounce|ounces|lb|lbs|pound|pounds|gram|grams|kg|clove|cloves|can|cans|pkg|package|slice|slices|pinch|dash|bunch|bunches)\b/i;
+    const headerRegex = /^(ingredients|what you need|you'll need|instructions|directions|method|steps|preparation)\b/i;
+    const actionVerbRegex = /\b(preheat|bake|cook|mix|stir|boil|simmer|fry|roast|grill|heat|brown|drain|layer|spread|pour|cover|whisk|combine|add|place|top|serve|season|fold|beat|melt|saute|chop|slice|dice|bake at|degrees)\b/i;
 
     let startIdx = 0;
     if (!title.trim() && lines.length > 0) {
-      const firstIsIngredient = unitAnywhereRegex.test(lines[0]) || /^(\d+|½|⅓|¼|¾|\d+\/\d+)\s+/.test(lines[0]);
-      if (!firstIsIngredient) {
-        setTitle(lines[0].slice(0, 80));
+      const first = lines[0];
+      const firstIsHeader = headerRegex.test(first);
+      const firstIsIngredient = unitAnywhereRegex.test(first) || /^(\d+|½|⅓|¼|¾|\d+\/\d+)\s*[a-zA-Z]/.test(first);
+      if (!firstIsHeader && !firstIsIngredient) {
+        setTitle(first.slice(0, 80));
         startIdx = 1;
       }
     }
@@ -792,13 +796,27 @@ if (!session) {
       setIngredients(bodyLines.slice(ingIdx + 1, stepIdx).join('\n'));
       setInstructions(bodyLines.slice(stepIdx + 1).join('\n'));
     } else {
-      const unitRegex = /^(\d+|½|⅓|¼|¾|\d+\/\d+|a pinch|to taste)\b.*\b(cup|cups|tbsp|tablespoons|tablespoon|tsp|teaspoons|teaspoon|oz|ounces|ounce|lb|lbs|pounds|pound|g|grams|kg|ml|l|cloves|clove|cans|can|pkg|package|slices|slice|pinch|dash|bunch)\b/i;
       const ingLines = [];
       const stepLines = [];
+      let inStepsSection = false;
       bodyLines.forEach(clean => {
-        if (unitRegex.test(clean) || (unitAnywhereRegex.test(clean) && clean.length < 55) || (/^(\d+|½|⅓|¼|¾)\s+/.test(clean) && clean.length < 55 && !/\b(minutes|mins|hours|hrs|degrees|bake|cook|preheat|mix|stir|boil|simmer|fry|roast|grill|heat)\b/i.test(clean))) {
+        if (/^(instructions|directions|method|steps|preparation)\b/i.test(clean)) {
+          inStepsSection = true;
+          return;
+        }
+        if (/^(ingredients|what you need|you'll need)\b/i.test(clean)) {
+          inStepsSection = false;
+          return;
+        }
+        if (clean.startsWith('#')) return;
+
+        const hasQtyOrUnit = unitAnywhereRegex.test(clean) || /^(\d+|½|⅓|¼|¾|\d+\/\d+)\s*[a-zA-Z]/.test(clean);
+        const isShortPrepItem = clean.length <= 42 && !/[.!?]$/.test(clean) && !actionVerbRegex.test(clean);
+
+        if (!inStepsSection && (hasQtyOrUnit || isShortPrepItem)) {
           ingLines.push(clean);
-        } else if (!clean.startsWith('#')) {
+        } else {
+          inStepsSection = true;
           stepLines.push(clean);
         }
       });
@@ -810,7 +828,6 @@ if (!session) {
     setMode('custom');
     Alert.alert('Auto-Filled!', 'Review your Title, Ingredients, and Instructions below, then tap Save Recipe.');
   }
-
 
   if (screen === 'add') return (
     <SafeAreaView style={s.container}>
