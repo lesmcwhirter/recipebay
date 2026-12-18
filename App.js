@@ -848,8 +848,8 @@ if (!session) {
     keyboardShouldPersistTaps="handled"
   >
 
-      <TouchableOpacity onPress={() => setScreen('home')}><Text style={s.back}>Cancel</Text></TouchableOpacity>
-      <Text style={s.h1}>New Recipe</Text>
+<TouchableOpacity onPress={() => { setEditingId(null); setTitle(''); setSourceUrl(''); setIngredients(''); setInstructions(''); setNotes(''); setCategory('Dinner'); setCookTime(''); setRating(0); setImageUri(null); setPasteText(''); setScreen('home'); }}><Text style={s.back}>Cancel</Text></TouchableOpacity>
+ <Text style={s.h1}>New Recipe</Text>
       <View style={s.row}>
         <TouchableOpacity style={[s.tab, mode === 'custom' && s.tabOn]} onPress={() => setMode('custom')}><Text>Write Own</Text></TouchableOpacity>
         <TouchableOpacity style={[s.tab, mode === 'web' && s.tabOn]} onPress={() => setMode('web')}><Text>Save from Web</Text></TouchableOpacity>
