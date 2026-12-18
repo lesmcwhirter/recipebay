@@ -265,7 +265,7 @@ const [mealPlan, setMealPlan] = useState({});
     condenseAndAddIngredients(allIngs, 'Added!', 'Weekly meal plan ingredients condensed into your Shopping List.');
   }
 
- saveShop(merged);
+saveShop(merged);
     if (alertTitle) Alert.alert(alertTitle, alertMsg);
   }
 
