@@ -204,8 +204,8 @@ const [mealPlan, setMealPlan] = useState({});
       const m = cleaned.match(/^(\d+(?:\s+\d+\/\d+|\/\d+|\.\d+)?)\s*([a-zA-Z]+\.?)?\s+(.+)$/);
       if (m) {
         const qty = parseFraction(m[1]) * mult;
-        const rawUnit = (m[2] || '').toLowerCase().replace(/\.$/, '');
-        const unit = unitMap[rawUnit] || '';
+       const rawUnit = (m[2] || '').toLowerCase().replace(/\.$/, '');
+  const unit = unitMap[rawUnit] || '';
         const itemName = unit ? m[3].trim() : `${m[2] ? m[2] + ' ' : ''}${m[3]}`.trim();
         return { qty, unit, itemName, count: 1, key: `${normalizeName(itemName)}|${unit}`, raw: cleaned };
       }
