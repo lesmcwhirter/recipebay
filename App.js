@@ -250,21 +250,6 @@ const [mealPlan, setMealPlan] = useState({});
     if (alertTitle) Alert.alert(alertTitle, alertMsg);
   }
 
-  function condenseAndAddIngredients(rawText, alertTitle, alertMsg) {
-    const unitMap = {
-      cups: 'cup', cup: 'cup', c: 'cup',
-      tablespoons: 'tbsp', tablespoon: 'tbsp', tbsp: 'tbsp', tbs: 'tbsp',
-      teaspoons: 'tsp', teaspoon: 'tsp', tsp: 'tsp',
-      ounces: 'oz', ounce: 'oz', oz: 'oz',
-      pounds: 'lb', pound: 'lb', lbs: 'lb', lb: 'lb',
-      grams: 'g', gram: 'g', g: 'g',
-      kilograms: 'kg', kilogram: 'kg', kg: 'kg',
-      cloves: 'clove', clove: 'clove',
-      cans: 'can', can: 'can',
-      packages: 'pkg', package: 'pkg', pkgs: 'pkg', pkg: 'pkg',
-      slices: 'slice', slice: 'slice',
-      pinches: 'pinch', pinch: 'pinch',
-    };
     const normalizeName = (s) => {
       let clean = s.toLowerCase().replace(/\(.*?\)/g, '').split(',')[0].replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
       if (clean.endsWith('ies') && clean.length > 4) clean = clean.slice(0, -3) + 'y';
