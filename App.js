@@ -705,6 +705,7 @@ if (!session) {
       form.append('base64Image', 'data:image/jpeg;base64,' + asset.base64);
       form.append('isOverlayRequired', 'false');
       form.append('OCREngine', '2');
+      form.append('language', 'eng');
       const ocrRes = await fetch('https://' + 'api.ocr.space/parse/image', {
         method: 'POST',
         body: form,
