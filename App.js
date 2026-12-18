@@ -546,7 +546,11 @@ if (!session) {
   if (loading) return <View style={s.center}><ActivityIndicator size="large" color="##2563EB" /></View>;
 
   if (!session && showAuth) return (
-    <SafeAreaView style={s.container}><View style={s.box}>
+   <SafeAreaView style={s.container}>
+  <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+    <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+      <View style={s.box}>
+
 <TouchableOpacity onPress={() => setShowAuth(false)} style={{ alignSelf: 'flex-start', marginBottom: 12 }}>
   <Text style={s.back}>← Back to Recipes</Text>
 </TouchableOpacity>
