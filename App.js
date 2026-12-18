@@ -144,6 +144,7 @@ const [mealPlan, setMealPlan] = useState({});
     AsyncStorage.setItem('meal_plan', JSON.stringify(next));
   }
     function condenseAndAddIngredients(rawText, alertTitle, alertMsg) {
+    function condenseAndAddIngredients(rawText, alertTitle, alertMsg) {
     const unitMap = {
       cups: 'cup', cup: 'cup', c: 'cup',
       tablespoons: 'tbsp', tablespoon: 'tbsp', tbsp: 'tbsp', tbs: 'tbsp',
@@ -247,6 +248,24 @@ const [mealPlan, setMealPlan] = useState({});
     });
 
     saveShop(merged);
+    if (alertTitle) Alert.alert(alertTitle, alertMsg);
+  }
+
+  function addWeekToShopList() {
+    const ids = Object.values(mealPlan).filter(Boolean);
+    if (ids.length === 0) {
+      Alert.alert('Meal Plan Empty', 'Assign recipes to your Weekly Meal Plan first.');
+      return;
+    }
+    const allIngs = ids.map(id => recipes.find(r => r.id === id)?.ingredients).filter(Boolean).join('\n');
+    if (!allIngs.trim()) {
+      Alert.alert('No Ingredients', 'None of the planned recipes have ingredients listed.');
+      return;
+    }
+    condenseAndAddIngredients(allIngs, 'Added!', 'Weekly meal plan ingredients condensed into your Shopping List.');
+  }
+
+ saveShop(merged);
     if (alertTitle) Alert.alert(alertTitle, alertMsg);
   }
 
