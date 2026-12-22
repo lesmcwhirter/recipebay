@@ -378,7 +378,55 @@ async function shareShopList() {
 }
 
 
-  useEffect(() => { fetchRecipes(); }, [session]);
+  useEffect(() => {
+    async function loadAndSync() {
+      if (session) {
+        await migrateGuestRecipes(session.user.id);
+      }
+      await fetchRecipes();
+    }
+    loadAndSync();
+  }, [session]);
+
+  async function migrateGuestRecipes(userId) {
+    try {
+      const raw = await AsyncStorage.getItem('local_recipes');
+      if (!raw) return;
+      const guestList = JSON.parse(raw);
+      if (!Array.isArray(guestList) || guestList.length === 0) return;
+
+      for (const r of guestList) {
+        let finalImageUrl = r.image_url || null;
+        if (finalImageUrl && (finalImageUrl.startsWith('data:') || finalImageUrl.startsWith('file:'))) {
+          try {
+            const blob = await (await fetch(finalImageUrl)).blob();
+            const buf = await new Response(blob).arrayBuffer();
+            const path = `${userId}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.jpg`;
+            const { error: upErr } = await supabase.storage
+              .from('recipe-photos')
+              .upload(path, buf, { contentType: 'image/jpeg' });
+            if (!upErr) {
+              finalImageUrl = supabase.storage.from('recipe-photos').getPublicUrl(path).data.publicUrl;
+            }
+          } catch {}
+        }
+
+        const { id, created_at, ...recipeFields } = r;
+        await supabase.from('recipes').insert([{
+          ...recipeFields,
+          user_id: userId,
+          image_url: finalImageUrl,
+        }]);
+      }
+
+      await AsyncStorage.removeItem('local_recipes');
+      Alert.alert(
+        'Recipes Synced!',
+        `${guestList.length} guest recipe${guestList.length === 1 ? '' : 's'} transferred to your cloud account.`
+      );
+    } catch {}
+  }
+
   async function fetchRecipes() {
     if (!session) {
       const local = await AsyncStorage.getItem('local_recipes');
@@ -388,6 +436,7 @@ async function shareShopList() {
     const { data, error } = await supabase.from('recipes').select('*').order('title', { ascending: true });
     if (!error && data) setRecipes(data);
   }
+
     async function pickImage() {
     Alert.alert('Recipe Photo', 'Choose how you want to add a photo:', [
       {
