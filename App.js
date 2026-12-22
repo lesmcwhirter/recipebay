@@ -953,7 +953,9 @@ if (!session) {
 
   if (screen === 'detail' && selected) return (
     <SafeAreaView style={s.container}>
+      {cookMode && <KeepAwakeActive />}
       <View style={s.top}>
+
          <TouchableOpacity onPress={() => { setScreen(detailBackScreen); setDetailBackScreen('home'); }}>
    <Text style={s.back}>Back</Text>
         </TouchableOpacity>
