@@ -69,18 +69,8 @@ function toggleLineCheck(key) {
 
 const [timerSec, setTimerSec] = useState(0);
 const [timerRunning, setTimerRunning] = useState(false);
-  useEffect(() => {
-    if (cookMode && screen === 'detail') {
-      activateKeepAwakeAsync().catch(() => {});
-    } else {
-      deactivateKeepAwake().catch(() => {});
-    }
-    return () => {
-      deactivateKeepAwake().catch(() => {});
-    };
-  }, [cookMode, screen]);
-
-    function playTimerAlarm() {
+  
+function playTimerAlarm() {
     Vibration.vibrate([500, 500, 500], true);
     Speech.speak(' ', { volume: 0.01 });
     setTimeout(() => {
