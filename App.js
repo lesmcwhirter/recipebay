@@ -12,11 +12,12 @@ createClient('https://xuerypjtawxvyanlpfra.supabase.co','eyJhbGciOiJIUzI1NiIsInR
 
   auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false , flowType: 'implicit' }
 });
-export default function App() {
 function KeepAwakeActive() {
   useKeepAwake();
   return null;
 }
+
+export default function App() {
 
   const { width } = useWindowDimensions(); 
 const gridCols = width >= 700 ? 3 : 2;
