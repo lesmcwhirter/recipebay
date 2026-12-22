@@ -1088,11 +1088,23 @@ Linking.openURL(url);
         </View>
 
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, backgroundColor: cookMode ? '#FEF3C7' : '#F1F5F9', padding: 12, borderRadius: 14, marginBottom: 12 }}>
-          <TouchableOpacity onPress={() => setCookMode(!cookMode)} style={{ flexShrink: 1 }}>
-            <Text style={{ fontWeight: '800', fontSize: 15, color: cookMode ? '#B45309' : '#334155' }}>
-              {cookMode ? '🔥 Cook Mode: ON (Screen Awake)' : '👨‍🍳 Turn On Cook Mode'}
-            </Text>
-          </TouchableOpacity>
+             <TouchableOpacity
+          onPress={() => setCookMode(!cookMode)}
+          style={{
+            flexShrink: 1,
+            backgroundColor: cookMode ? '#FEF3C7' : '#EFF6FF',
+            borderWidth: 1,
+            borderColor: cookMode ? '#F59E0B' : '#BFDBFE',
+            paddingVertical: 8,
+            paddingHorizontal: 14,
+            borderRadius: 10,
+          }}
+        >
+          <Text style={{ fontWeight: '800', fontSize: 15, color: cookMode ? '#B45309' : '#1D4ED8' }}>
+            {cookMode ? '👩‍🍳 Cook Mode: ON (Screen Awake)' : '👩‍🍳 Turn On Cook Mode'}
+          </Text>
+        </TouchableOpacity>
+
             <TouchableOpacity
               onPress={() => {
                 if (!selected.ingredients?.trim()) {
