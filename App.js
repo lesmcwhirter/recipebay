@@ -473,6 +473,20 @@ setCategory(recipe.category || 'Dinner');
 setImageUri(recipe.image_url || null);     setCookTime(recipe.cook_time || '');
 setRating(recipe.rating || 0);
 setScreen('add'); }
+   function resetForm() {
+    setEditingId(null);
+    setMode('custom');
+    setTitle('');
+    setSourceUrl('');
+    setIngredients('');
+    setInstructions('');
+    setNotes('');
+    setCategory('Dinner');
+    setImageUri(null);
+    setCookTime('');
+    setRating(0);
+  }
+
   async function saveRecipe() {
     if (!title.trim()) return Alert.alert('Error', 'Give your recipe a title.');
     setSaving(true);
