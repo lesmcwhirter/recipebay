@@ -1181,9 +1181,9 @@ Linking.openURL(url);
             </View>
           </View>
 
-          <View style={s.detailBottomRow}>
-            <View style={s.detailBox}>
-                        <View style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 8, marginBottom: 10 }}>
+         <View style={[s.detailBottomRow, !isTablet && { flexDirection: 'column' }]}>
+    <View style={[s.detailBox, !isTablet && { flex: undefined }]}>
+   <View style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 8, marginBottom: 10 }}>
             <Text style={[s.boxHeading, { marginBottom: 0 }]}>Ingredients</Text>
             <View style={{ flexDirection: 'row', gap: 4, flexWrap: 'wrap' }}>
                   {[0.5, 1, 2, 3].map(mult => (
@@ -1213,8 +1213,8 @@ Linking.openURL(url);
               )}
             </View>
 
-          <View style={s.detailBox}>
-            <Text style={s.boxHeading} numberOfLines={1} adjustsFontSizeToFit>Instructions</Text>
+          <View style={[s.detailBox, !isTablet && { flex: undefined }]}>
+   <Text style={s.boxHeading} numberOfLines={1} adjustsFontSizeToFit>Instructions</Text>
  {cookMode && selected.instructions ? (
               selected.instructions.split('\n').filter(Boolean).map((line, idx) => {
                 const k = `${selected.id}-step-${idx}`;
