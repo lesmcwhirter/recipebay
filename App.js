@@ -22,6 +22,7 @@ export default function App() {
 
   const { width } = useWindowDimensions(); 
 const gridCols = width >= 700 ? 3 : 2;
+  const isTablet = width >= 600;
 const [session, setSession] = useState(null);
 const [showAuth, setShowAuth] = useState(false);
 const [pasteText, setPasteText] = useState('');
