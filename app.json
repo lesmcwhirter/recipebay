@@ -3,14 +3,14 @@
     "name": "RecipeBay",
     "slug": "recipebay",
     "owner": "leslie-benefiels-team",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "orientation": "default",
     "icon": "./assets/icon.png.png",
     "userInterfaceStyle": "light",
       "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.lesliemcwhirter.recipebay",
-      "buildNumber": "23",
+      "buildNumber": "24",
       "infoPlist": {
         "NSCameraUsageDescription": "RecipeBay uses the camera so you can snap photos of your finished dishes and cookbook recipes.",
         "NSPhotoLibraryUsageDescription": "RecipeBay accesses your photo library so you can attach photos to your saved recipes."
